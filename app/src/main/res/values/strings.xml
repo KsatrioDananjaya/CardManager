@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Cardgame</string>
+
+    <string name="title_login">Login</string>
+    <string name="title_register">Daftar Akun</string>
+    <string name="label_username">Username</string>
+    <string name="label_password">Password</string>
+    <string name="btn_login">Masuk</string>
+    <string name="btn_register">Daftar</string>
+
+    <string name="title_inventory">Koleksi Saya</string>
+    <string name="btn_add_card">Tambah Kartu</string>
+    <string name="label_card_name">Nama Kartu</string>
+    <string name="label_card_set">Set Kartu</string>
+    <string name="label_card_price">Harga Beli</string>
+    <string name="label_visibility">Visibilitas Publik</string>
+    <string name="status_public">Publik</string>
+    <string name="status_private">Non-Publik</string>
+    <string name="btn_save">Simpan</string>
+    <string name="btn_sell">Jual ke Marketplace</string>
+
+    <string name="title_marketplace">Marketplace</string>
+    <string name="btn_buy">Beli</string>
+    <string name="status_purchased">Terbeli</string>
+    <string name="label_timer_suffix">menit lagi</string>
+
+    <string name="err_empty_field">Field tidak boleh kosong</string>
+    <string name="msg_purchase_success">Kartu berhasil dibeli!</string>
+</resources>
