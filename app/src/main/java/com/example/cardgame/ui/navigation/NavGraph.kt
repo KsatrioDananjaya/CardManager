@@ -6,6 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.cardgame.ui.view.MainScreen
 import androidx.compose.material3.Text
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.cardgame.ui.auth.AuthViewModel
+import com.example.cardgame.ui.view.LoginScreen
 
 @Composable
 fun NavGraph(
@@ -24,9 +28,20 @@ fun NavGraph(
             )
         }
 
-        // 2. Login Page (Placeholder)
+        // 2. Login Page
         composable(Screen.Login.route) {
-            Text("Ini Halaman Login")
+            // Membuat AuthViewModel menggunakan Factory
+            val authViewModel: AuthViewModel = viewModel(factory = viewModelFactory)
+
+            LoginScreen(
+                viewModel = authViewModel,
+                onLoginSuccess = {
+                    // Pindah ke Dashboard & Hapus history login agar tidak bisa 'Back' ke login
+                    navController.navigate(Screen.Dashboard.route) {
+                        popUpTo(Screen.Main.route) { inclusive = true }
+                    }
+                }
+            )
         }
 
         // 3. Register Page (Placeholder)
