@@ -1,16 +1,19 @@
-package com.example.cardmanager.ui
+package com.example.cardgame.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.cardgame.data.repository.CardRepository
-import com.example.cardgame.ui.inventory.InventoryViewModel
+import com.example.cardgame.ui.viewmodel.AuthViewModel
 
 class ViewModelFactory(private val repository: CardRepository) : ViewModelProvider.Factory {
+
+    @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(InventoryViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return InventoryViewModel(repository) as T
+        // Cek apakah ViewModel yang diminta adalah AuthViewModel
+        if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
+            return AuthViewModel(repository) as T
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+
+        throw IllegalArgumentException("Unknown ViewModel class: " + modelClass.name)
     }
 }

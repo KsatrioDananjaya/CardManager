@@ -6,9 +6,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.cardgame.ui.view.MainScreen
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.cardgame.CardApp
 import com.example.cardgame.ui.ViewModelFactory
-import com.example.cardgame.ui.auth.AuthViewModel
+import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.view.LoginScreen
 
 @Composable
@@ -16,6 +19,12 @@ fun NavGraph(
     navController: NavHostController,
     startDestination: String = Screen.Main.route
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as CardApp
+
+    // GANTI NAMA VARIABEL DI SINI (dari viewModelFactory jadi localFactory)
+    val localFactory = ViewModelFactory(app.repository)
+
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -30,13 +39,12 @@ fun NavGraph(
 
         // 2. Login Page
         composable(Screen.Login.route) {
-            // Membuat AuthViewModel menggunakan Factory
-            val authViewModel: AuthViewModel = viewModel(factory = viewModelFactory)
+            // Panggil variabel yang sudah diganti namanya tadi
+            val authViewModel: AuthViewModel = viewModel(factory = localFactory)
 
             LoginScreen(
                 viewModel = authViewModel,
                 onLoginSuccess = {
-                    // Pindah ke Dashboard & Hapus history login agar tidak bisa 'Back' ke login
                     navController.navigate(Screen.Dashboard.route) {
                         popUpTo(Screen.Main.route) { inclusive = true }
                     }

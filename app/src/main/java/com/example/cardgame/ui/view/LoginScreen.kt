@@ -12,8 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.cardgame.R
-import com.example.cardgame.ui.auth.AuthViewModel
-import com.example.cardgame.ui.auth.LoginState
+import com.example.cardgame.ui.viewmodel.AuthViewModel
+import com.example.cardgame.ui.viewmodel.LoginState
 
 @Composable
 fun LoginScreen(

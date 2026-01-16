@@ -10,5 +10,5 @@ class CardApp : Application() {
     val database by lazy {
         Room.databaseBuilder(this, AppDatabase::class.java, "card_db").build()
     }
-    val repository by lazy { CardRepository(database.cardDao()) }
+    val repository by lazy { CardRepository(database.cardDao(), database.userDao()) }
 }

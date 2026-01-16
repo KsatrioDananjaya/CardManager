@@ -1,9 +1,10 @@
 package com.example.cardgame.data.repository
 
 import com.example.cardgame.data.local.CardDao
+import com.example.cardgame.data.local.UserDao
 import com.example.cardgame.data.model.CardEntity
 import com.example.cardgame.data.model.UserEntity
-class CardRepository(private val cardDao: CardDao) {
+class CardRepository(private val cardDao: CardDao, userDao: UserDao) {
 
     // Mendapatkan kartu milik user sendiri
     fun getMyCards(userId: String) = cardDao.getMyInventory(userId)

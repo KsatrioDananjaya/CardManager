@@ -1,4 +1,4 @@
-package com.example.cardgame.ui.auth
+package com.example.cardgame.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
