@@ -13,6 +13,7 @@ import com.example.cardgame.CardApp
 import com.example.cardgame.ui.ViewModelFactory
 import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.view.LoginScreen
+import com.example.cardgame.ui.view.RegisterScreen
 
 @Composable
 fun NavGraph(
@@ -54,7 +55,19 @@ fun NavGraph(
 
         // 3. Register Page (Placeholder)
         composable(Screen.Register.route) {
-            Text("Ini Halaman Register")
+            // Gunakan factory yang sama (localFactory)
+            val authViewModel: AuthViewModel = viewModel(factory = localFactory)
+
+            RegisterScreen(
+                viewModel = authViewModel,
+                onRegisterSuccess = {
+                    // Jika berhasil daftar, navigasi ke halaman Login
+                    navController.navigate(Screen.Login.route) {
+                        // Hapus halaman register dari history agar user tidak back ke sini
+                        popUpTo(Screen.Register.route) { inclusive = true }
+                    }
+                }
+            )
         }
 
         // 4. Dashboard Page (Placeholder)
