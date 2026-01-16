@@ -31,4 +31,7 @@ interface CardDao {
     // Fungsi khusus untuk menghapus kartu yang sudah 5 menit terbeli
     @Query("DELETE FROM cards WHERE isSold = 1 AND :currentTime - purchaseTimestamp >= 300000")
     suspend fun deleteExpiredCards(currentTime: Long)
+
+    @Query("SELECT * FROM cards WHERE id = :id LIMIT 1")
+    suspend fun getCardById(id: Int): CardEntity?
 }

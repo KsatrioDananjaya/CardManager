@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,7 +29,8 @@ import com.example.cardgame.R
 fun InventoryScreen(
     viewModel: InventoryViewModel,
     userId: String, // ID user yang sedang login
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onNavigateToAddEdit: (Int) -> Unit
 ) {
     // Mengambil data kartu secara real-time
     val myCards by viewModel.getMyCards(userId).collectAsState(initial = emptyList())
@@ -49,8 +51,8 @@ fun InventoryScreen(
             )
         },
         floatingActionButton = {
-            // Tombol Tambah Kartu (Test)
-            FloatingActionButton(onClick = { viewModel.addDummyCard(userId) }) {
+            // Tombol (+) Mengarah ke Form Tambah (ID = 0)
+            FloatingActionButton(onClick = { onNavigateToAddEdit(0) }) {
                 Icon(Icons.Default.Add, contentDescription = "Add Card")
             }
         }
@@ -77,7 +79,8 @@ fun InventoryScreen(
                     CardItem(
                         card = card,
                         onSellClick = { viewModel.sellCard(card) },
-                        onDeleteClick = { viewModel.deleteCard(card) }
+                        onDeleteClick = { viewModel.deleteCard(card) },
+                        onEditClick = { onNavigateToAddEdit(card.id) } // <--- Aksi Edit
                     )
                 }
             }
@@ -90,7 +93,8 @@ fun InventoryScreen(
 fun CardItem(
     card: CardEntity,
     onSellClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onEditClick: () -> Unit
 ) {
     val cardImages = listOf(
         R.drawable.img_card_1,
@@ -142,6 +146,10 @@ fun CardItem(
 
                 // Tombol Aksi
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    IconButton(onClick = onEditClick) {
+                        Icon(androidx.compose.material.icons.Icons.Default.Edit, contentDescription = "Edit")
+                    }
+
                     if (!card.isPublic) {
                         IconButton(onClick = onSellClick) {
                             Icon(Icons.Default.ShoppingCart, contentDescription = "Jual", tint = Color(0xFF4CAF50))

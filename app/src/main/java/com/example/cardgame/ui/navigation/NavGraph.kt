@@ -9,8 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.cardgame.CardApp
 import com.example.cardgame.ui.ViewModelFactory
+import com.example.cardgame.ui.view.AddEditCardScreen
 import com.example.cardgame.ui.view.DashboardScreen
 import com.example.cardgame.ui.view.InventoryScreen
 import com.example.cardgame.ui.viewmodel.AuthViewModel
@@ -99,10 +102,28 @@ fun NavGraph(
         // 5. Inventory Page (Placeholder)
         composable(Screen.Inventory.route) {
             val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
-
             InventoryScreen(
                 viewModel = inventoryViewModel,
-                userId = "user_1", // Hardcode sementara untuk testing
+                userId = "user_1",
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToAddEdit = { cardId ->
+                    // Navigasi ke screen edit sambil bawa ID
+                    navController.navigate("add_edit?cardId=$cardId")
+                }
+            )
+        }
+
+        composable(
+            route = "add_edit?cardId={cardId}",
+            arguments = listOf(navArgument("cardId") { type = NavType.IntType; defaultValue = 0 })
+        ) { backStackEntry ->
+            val cardId = backStackEntry.arguments?.getInt("cardId") ?: 0
+            val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
+
+            AddEditCardScreen(
+                viewModel = inventoryViewModel,
+                cardId = cardId,
+                userId = "user_1",
                 onNavigateBack = { navController.popBackStack() }
             )
         }

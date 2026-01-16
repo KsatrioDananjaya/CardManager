@@ -8,6 +8,7 @@ data class CardEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val name: String,
+    val description: String,
     val cardSet: String,
     val price: Double,
     val imageIndex: Int,
