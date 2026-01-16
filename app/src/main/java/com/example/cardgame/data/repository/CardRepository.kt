@@ -2,7 +2,7 @@ package com.example.cardgame.data.repository
 
 import com.example.cardgame.data.local.CardDao
 import com.example.cardgame.data.model.CardEntity
-
+import com.example.cardgame.data.model.UserEntity
 class CardRepository(private val cardDao: CardDao) {
 
     // Mendapatkan kartu milik user sendiri
@@ -39,5 +39,18 @@ class CardRepository(private val cardDao: CardDao) {
     // Membersihkan kartu yang sudah lewat 5 menit (300.000 ms)
     suspend fun cleanExpiredCards() {
         cardDao.deleteExpiredCards(System.currentTimeMillis())
+    }
+    // --- LOGIKA AUTH ---
+    suspend fun login(username: String, password: String): UserEntity? {
+        return userDao.login(username, password)
+    }
+
+    suspend fun register(user: UserEntity): Boolean {
+        // Cek dulu apakah username sudah ada
+        val existingUser = userDao.getUserByUsername(user.username)
+        if (existingUser != null) return false // Gagal, username terpakai
+
+        userDao.register(user)
+        return true // Berhasil
     }
 }
