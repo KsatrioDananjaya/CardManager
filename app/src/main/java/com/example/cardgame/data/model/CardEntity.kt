@@ -10,8 +10,9 @@ data class CardEntity(
     val name: String,
     val cardSet: String,
     val price: Double,
-    val ownerId: String, // Untuk membedakan kartu milik siapa
-    val isPublic: Boolean = false, // Untuk Visibilitas
-    val isSold: Boolean = false, // Untuk status "Terbeli" di Marketplace
-    val purchaseTimestamp: Long? = null // Untuk menghitung countdown 5 menit
+    val imageIndex: Int,
+    val ownerId: String,
+    val isPublic: Boolean = false,
+    val isSold: Boolean = false,
+    val purchaseTimestamp: Long? = null
 )

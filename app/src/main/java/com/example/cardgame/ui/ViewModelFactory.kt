@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.cardgame.data.repository.CardRepository
 import com.example.cardgame.ui.viewmodel.AuthViewModel
+import com.example.cardgame.ui.viewmodel.InventoryViewModel
 
 class ViewModelFactory(private val repository: CardRepository) : ViewModelProvider.Factory {
 
@@ -12,6 +13,9 @@ class ViewModelFactory(private val repository: CardRepository) : ViewModelProvid
         // Cek apakah ViewModel yang diminta adalah AuthViewModel
         if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
             return AuthViewModel(repository) as T
+        }
+        else if (modelClass.isAssignableFrom(InventoryViewModel::class.java)) {
+            return InventoryViewModel(repository) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel class: " + modelClass.name)

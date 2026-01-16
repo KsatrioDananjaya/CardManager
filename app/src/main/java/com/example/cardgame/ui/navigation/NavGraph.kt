@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cardgame.CardApp
 import com.example.cardgame.ui.ViewModelFactory
+import com.example.cardgame.ui.view.DashboardScreen
 import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.view.LoginScreen
 import com.example.cardgame.ui.view.RegisterScreen
@@ -18,7 +19,8 @@ import com.example.cardgame.ui.view.RegisterScreen
 @Composable
 fun NavGraph(
     navController: NavHostController,
-    startDestination: String = Screen.Main.route
+    //startDestination: String = Screen.Main.route
+    startDestination: String = Screen.Dashboard.route
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as CardApp
@@ -77,7 +79,19 @@ fun NavGraph(
 
         // 4. Dashboard Page (Placeholder)
         composable(Screen.Dashboard.route) {
-            Text("Ini Dashboard")
+            // Nanti kita bisa ambil username asli dari ViewModel/Database
+            DashboardScreen(
+                username = "Ksatrio", // Sementara hardcode atau ambil dari UserEntity nanti
+                onNavigateToInventory = {
+                    navController.navigate(Screen.Inventory.route)
+                },
+                onNavigateToMarketplace = {
+                    navController.navigate(Screen.Marketplace.route)
+                },
+                onNavigateToSettings = {
+                    // navController.navigate("settings") // Jika nanti ada halaman setting
+                }
+            )
         }
 
         // 5. Inventory Page (Placeholder)
