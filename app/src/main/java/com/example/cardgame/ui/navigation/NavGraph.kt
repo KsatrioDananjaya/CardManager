@@ -12,9 +12,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cardgame.CardApp
 import com.example.cardgame.ui.ViewModelFactory
 import com.example.cardgame.ui.view.DashboardScreen
+import com.example.cardgame.ui.view.InventoryScreen
 import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.view.LoginScreen
 import com.example.cardgame.ui.view.RegisterScreen
+import com.example.cardgame.ui.viewmodel.InventoryViewModel
 
 @Composable
 fun NavGraph(
@@ -96,7 +98,13 @@ fun NavGraph(
 
         // 5. Inventory Page (Placeholder)
         composable(Screen.Inventory.route) {
-            Text("Ini Inventory")
+            val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
+
+            InventoryScreen(
+                viewModel = inventoryViewModel,
+                userId = "user_1", // Hardcode sementara untuk testing
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
 
         // 6. Marketplace Page (Placeholder)
