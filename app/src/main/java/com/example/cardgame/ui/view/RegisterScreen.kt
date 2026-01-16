@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -26,47 +27,48 @@ fun RegisterScreen(
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    var isUsernameEmpty by remember { mutableStateOf(false) }
+    var isPasswordEmpty by remember { mutableStateOf(false) }
+
     val context = LocalContext.current
     val loginState by viewModel.loginStatus.collectAsState()
 
     // Pantau status registrasi
     LaunchedEffect(loginState) {
-        when (loginState) {
-            is LoginState.SuccessRegister -> {
-                Toast.makeText(context, "Registrasi Berhasil! Silakan Login.", Toast.LENGTH_SHORT).show()
-                onRegisterSuccess() // Pindah ke halaman Login
-                viewModel.resetState()
-            }
-            is LoginState.Error -> {
-                val errorMsg = (loginState as LoginState.Error).message
-                Toast.makeText(context, errorMsg, Toast.LENGTH_SHORT).show()
-                viewModel.resetState()
-            }
-            else -> {}
+        if (loginState is LoginState.SuccessRegister) {
+            Toast.makeText(context, "Registrasi Berhasil!", Toast.LENGTH_SHORT).show()
+            viewModel.resetState()
+            onRegisterSuccess()
+        } else if (loginState is LoginState.Error) {
+            Toast.makeText(context, (loginState as LoginState.Error).message, Toast.LENGTH_SHORT).show()
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(dimensionResource(id = R.dimen.padding_large)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = stringResource(id = R.string.title_register),
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Text(text = stringResource(R.string.title_register), style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
-
-        // Input Username
+        // --- USERNAME ---
         OutlinedTextField(
             value = username,
-            onValueChange = { username = it },
-            label = { Text(stringResource(id = R.string.label_username)) },
+            onValueChange = {
+                username = it
+                isUsernameEmpty = false // Reset error saat ngetik
+            },
+            label = { Text("Username") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            isError = isUsernameEmpty, // Merah jika kosong
+            supportingText = {
+                if (isUsernameEmpty) {
+                    Text("Jangan kosongkan", color = MaterialTheme.colorScheme.error)
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
@@ -74,36 +76,39 @@ fun RegisterScreen(
         // Input Password
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
-            label = { Text(stringResource(id = R.string.label_password)) },
+            onValueChange = {
+                password = it
+                isPasswordEmpty = false // Reset error saat ngetik
+            },
+            label = { Text("Password") },
+            visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation()
+            isError = isPasswordEmpty, // Merah jika kosong
+            supportingText = {
+                if (isPasswordEmpty) {
+                    Text("Jangan kosongkan", color = MaterialTheme.colorScheme.error)
+                }
+            }
         )
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
-
-        // Tombol Daftar
         Button(
             onClick = {
-                if (username.isNotEmpty() && password.isNotEmpty()) {
+                // Validasi Kosong
+                isUsernameEmpty = username.isBlank()
+                isPasswordEmpty = password.isBlank()
+
+                if (!isUsernameEmpty && !isPasswordEmpty) {
                     viewModel.register(username, password)
-                } else {
-                    Toast.makeText(context, "Isi semua data!", Toast.LENGTH_SHORT).show()
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(dimensionResource(id = R.dimen.button_height)),
+            modifier = Modifier.fillMaxWidth(),
             enabled = loginState !is LoginState.Loading
         ) {
             if (loginState is LoginState.Loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
             } else {
-                Text(text = stringResource(id = R.string.btn_register))
+                Text("Daftar")
             }
         }
         Spacer(modifier = Modifier.height(16.dp))

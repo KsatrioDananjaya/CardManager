@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.cardgame.R
 
 @Composable
@@ -25,12 +28,20 @@ fun MainScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
+
+        Spacer(modifier = Modifier.weight(0.5f))
+
+        Text(
+            text = stringResource(id = R.string.logoname)
+            , fontSize = 36.sp
+            , fontWeight = FontWeight.Bold
+        )
         // Spacer atas agar logo benar-benar di tengah
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.weight(0.5f))
 
         // 1. Logo Besar di Tengah
         Image(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground), // Ganti dengan logo Anda nanti
+            painter = painterResource(id = R.drawable.logo),
             contentDescription = "App Logo",
             modifier = Modifier.size(dimensionResource(id = R.dimen.auth_box_width))
         )

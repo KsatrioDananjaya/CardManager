@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Cardgame</string>
 
+    <string name="logoname">Card Game Manager</string>
     <string name="title_login">Login</string>
     <string name="title_register">Daftar Akun</string>
     <string name="label_username">Username</string>

@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -29,64 +30,83 @@ fun LoginScreen(
 
     // Mengambil context untuk menampilkan Toast
     val context = LocalContext.current
-
     // Mengamati status login dari ViewModel
     val loginState by viewModel.loginStatus.collectAsState()
+
+    var isUsernameEmpty by remember { mutableStateOf(false) }
+    var isPasswordEmpty by remember { mutableStateOf(false) }
+    var isLoginError by remember { mutableStateOf(false) } // Salah password/user
+
+    // Reset error saat user mengetik
+    fun onUsernameChange(newVal: String) {
+        username = newVal
+        isUsernameEmpty = false
+        isLoginError = false
+    }
+
+    fun onPasswordChange(newVal: String) {
+        password = newVal
+        isPasswordEmpty = false
+        isLoginError = false
+    }
 
     // Efek samping (Side Effect) saat status berubah
     LaunchedEffect(loginState) {
         when (loginState) {
             is LoginState.Success -> {
                 val user = (loginState as LoginState.Success).user
-                Toast.makeText(context, "Login Berhasil!", Toast.LENGTH_SHORT).show()
-
-                // Kirim user.id.toString() karena navigasi Room/Compose butuh String
                 onLoginSuccess(user.id.toString(), user.username)
-
                 viewModel.resetState()
             }
             is LoginState.Error -> {
-                val errorMsg = (loginState as LoginState.Error).message
-                Toast.makeText(context, errorMsg, Toast.LENGTH_SHORT).show()
-                viewModel.resetState()
+                // Jika ViewModel return error (salah pass/user)
+                isLoginError = true
             }
-            else -> {} // Do nothing for Idle/Loading
+            else -> {}
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(dimensionResource(id = R.dimen.padding_large)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = stringResource(id = R.string.title_login),
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Text(text = stringResource(R.string.title_login), style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
-
-        // Input Username
+        // --- USERNAME FIELD ---
         OutlinedTextField(
             value = username,
-            onValueChange = { username = it },
-            label = { Text(stringResource(id = R.string.label_username)) },
+            onValueChange = { onUsernameChange(it) },
+            label = { Text("Username") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            isError = isUsernameEmpty || isLoginError, // Merah jika kosong ATAU salah login
+            supportingText = {
+                if (isUsernameEmpty) {
+                    Text("Jangan kosongkan!", color = MaterialTheme.colorScheme.error)
+                } else if (isLoginError) {
+                    Text("User atau Password salah", color = MaterialTheme.colorScheme.error)
+                }
+            }
         )
 
-        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Input Password
+        // --- PASSWORD FIELD ---
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
-            label = { Text(stringResource(id = R.string.label_password)) },
+            onValueChange = { onPasswordChange(it) },
+            label = { Text("Password") },
+            visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation() // Menyembunyikan teks jadi titik-titik
+            isError = isPasswordEmpty || isLoginError,
+            supportingText = {
+                if (isPasswordEmpty) {
+                    Text("Jangan kosongkan!", color = MaterialTheme.colorScheme.error)
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
@@ -94,24 +114,22 @@ fun LoginScreen(
         // Tombol Login
         Button(
             onClick = {
-                if (username.isNotEmpty() && password.isNotEmpty()) {
+                // 1. Validasi Input Kosong
+                isUsernameEmpty = username.isBlank()
+                isPasswordEmpty = password.isBlank()
+
+                // 2. Jika tidak ada yang kosong, baru coba Login
+                if (!isUsernameEmpty && !isPasswordEmpty) {
                     viewModel.login(username, password)
-                } else {
-                    Toast.makeText(context, "Isi semua data!", Toast.LENGTH_SHORT).show()
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(dimensionResource(id = R.dimen.button_height)),
-            enabled = loginState !is LoginState.Loading // Disable tombol saat loading
+            modifier = Modifier.fillMaxWidth(),
+            enabled = loginState !is LoginState.Loading
         ) {
             if (loginState is LoginState.Loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
             } else {
-                Text(text = stringResource(id = R.string.btn_login))
+                Text("Login")
             }
         }
 
