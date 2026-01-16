@@ -204,22 +204,35 @@ fun CardItem(
 
             // Info Kartu (Berikan padding di sini)
             Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = card.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1
-                )
-                Text(
-                    text = "Set: ${card.cardSet}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-                Text(
-                    text = if (card.price > 0) "Rp ${card.price.toInt()}" else "Belum Dijual",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (card.price > 0) MaterialTheme.colorScheme.primary else Color.Gray
-                )
+                Box(modifier = Modifier.padding(12.dp).fillMaxWidth()) {
+                    Column(modifier = Modifier.align(Alignment.TopStart)) {
+                        Text(
+                            text = card.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = "Set: ${card.cardSet}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        Text(
+                            text = if (card.price > 0) "Rp ${card.price.toInt()}" else "Belum Dijual",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (card.price > 0) MaterialTheme.colorScheme.primary else Color.Gray
+                        )
+                    }
+
+                    // STATUS BADGE (Pojok Kanan Bawah dari area teks)
+                    Text(
+                        text = if (card.isPublic) "Publik" else "Private",
+                        color = if (card.isPublic) Color(0xFF4CAF50) else Color(0xFFF44336),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 

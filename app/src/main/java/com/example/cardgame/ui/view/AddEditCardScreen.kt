@@ -1,13 +1,16 @@
 package com.example.cardgame.ui.view
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.cardgame.R
 import com.example.cardgame.ui.viewmodel.InventoryViewModel
@@ -102,13 +105,32 @@ fun AddEditCardScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 4. Switch Public/Private
+            Text("Status Kartu:", style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(8.dp))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text("Status Publik (Bisa dilihat orang lain)?", modifier = Modifier.weight(1f))
-                Switch(checked = isPublic, onCheckedChange = { isPublic = it })
+                // Opsi Publik
+                Text(
+                    text = "Publik",
+                    fontWeight = FontWeight.Bold,
+                    color = if (isPublic) Color(0xFF4CAF50) else Color.Gray, // Hijau jika terpilih
+                    modifier = Modifier
+                        .clickable { isPublic = true }
+                        .padding(8.dp)
+                )
+
+                // Opsi Private
+                Text(
+                    text = "Private",
+                    fontWeight = FontWeight.Bold,
+                    color = if (!isPublic) Color(0xFFF44336) else Color.Gray, // Merah jika terpilih
+                    modifier = Modifier
+                        .clickable { isPublic = false }
+                        .padding(8.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
