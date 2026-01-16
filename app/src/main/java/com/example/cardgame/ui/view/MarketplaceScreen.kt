@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -28,9 +29,10 @@ import com.example.cardgame.ui.viewmodel.MarketplaceViewModel
 fun MarketplaceScreen(
     viewModel: MarketplaceViewModel,
     userId: String,
-    onNavigateToDashboard: () -> Unit, // Ganti onNavigateBack jadi ini
+    onNavigateToDashboard: () -> Unit,
     onNavigateToInventory: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
+    onNavigateBack: () -> Unit
 ) {
     val marketCards by viewModel.getMarketplaceCards(userId).collectAsState(initial = emptyList())
     var showBuyDialog by remember { mutableStateOf<CardEntity?>(null) }
@@ -38,37 +40,38 @@ fun MarketplaceScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Marketplace") },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                title = { Text("Marketplace", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                    }
+                }
             )
         },
         bottomBar = {
-            // --- NAVIGASI BAWAH (Mirip Dashboard) ---
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                // Tombol 1: Dashboard (Pengganti Marketplace)
+            NavigationBar {
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Home, contentDescription = "Dashboard") },
                     label = { Text("Dashboard") },
                     selected = false,
                     onClick = onNavigateToDashboard
                 )
-                // Tombol 2: Inventory
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Market") },
+                    label = { Text("Market") },
+                    selected = true, // Sedang aktif
+                    onClick = { /* Sudah di sini */ }
+                )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.AddCircle, contentDescription = "Inventory") },
                     label = { Text("Inventory") },
                     selected = false,
                     onClick = onNavigateToInventory
-                )
-                // Tombol 3: Settings
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
-                    selected = false,
-                    onClick = onNavigateToSettings
                 )
             }
         }

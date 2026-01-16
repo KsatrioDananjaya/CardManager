@@ -23,14 +23,12 @@ class MarketplaceViewModel(private val repository: CardRepository) : ViewModel()
     // Fungsi Beli Kartu
     fun buyCard(card: CardEntity, newOwnerId: String) {
         viewModelScope.launch {
-            // Pindahkan kepemilikan ke pembeli
-            // Reset status jual (harga jadi 0, public jadi false atau tetap true tergantung desain)
-            // Di sini kita pakai logika sederhana: Pindah owner, reset harga jadi 0 (masuk inventory pembeli)
+            // PERBAIKAN LOGIKA TRANSAKSI:
             val soldCard = card.copy(
-                ownerId = newOwnerId,
-                price = 0.0, // Reset harga setelah terbeli
-                isPublic = false, // Masuk ke private inventory pembeli
-                isSold = true // Menandakan baru saja terjual (opsional)
+                ownerId = newOwnerId, // 1. Pindah kepemilikan
+                price = 0.0,          // 2. Reset harga (bukan lagi barang dagangan)
+                isPublic = false,     // 3. Masuk ke private inventory
+                isSold = false
             )
             repository.updateCard(soldCard)
         }

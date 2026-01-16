@@ -27,19 +27,14 @@ import com.example.cardgame.ui.viewmodel.MarketplaceViewModel
 @Composable
 fun NavGraph(
     navController: NavHostController,
-    //startDestination: String = Screen.Main.route
-    startDestination: String = Screen.Dashboard.route
+    startDestination: String = Screen.Main.route
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as CardApp
+    val myAppFactory = ViewModelFactory(app.repository)
 
-    // GANTI NAMA VARIABEL DI SINI (dari viewModelFactory jadi localFactory)
-    val localFactory = ViewModelFactory(app.repository)
+    NavHost(navController = navController, startDestination = startDestination) {
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestination
-    ) {
         // 1. Main Page
         composable(Screen.Main.route) {
             MainScreen(
@@ -50,33 +45,28 @@ fun NavGraph(
 
         // 2. Login Page
         composable(Screen.Login.route) {
-            val authViewModel: AuthViewModel = viewModel(factory = localFactory)
+            val authViewModel: AuthViewModel = viewModel(factory = myAppFactory)
             LoginScreen(
                 viewModel = authViewModel,
-                onLoginSuccess = {
-                    navController.navigate(Screen.Dashboard.route) {
+                onLoginSuccess = { userId, username ->
+                    navController.navigate("dashboard/$userId/$username") {
                         popUpTo(Screen.Main.route) { inclusive = true }
                     }
                 },
-                // Tambahkan aksi ini: Pindah ke Register
-                onNavigateToRegister = {
-                    navController.navigate(Screen.Register.route)
-                }
+                onNavigateToRegister = { navController.navigate(Screen.Register.route) }
             )
         }
 
-        // 3. Register Page (Placeholder)
+        // 3. Register Page
         composable(Screen.Register.route) {
-            val authViewModel: AuthViewModel = viewModel(factory = localFactory)
+            val authViewModel: AuthViewModel = viewModel(factory = myAppFactory)
             RegisterScreen(
                 viewModel = authViewModel,
                 onRegisterSuccess = {
-                    // Jika sukses register, auto ke login (atau bisa langsung dashboard kalau mau)
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Register.route) { inclusive = true }
                     }
                 },
-                // Tambahkan aksi ini: Pindah ke Login (jika user berubah pikiran)
                 onNavigateToLogin = {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Register.route) { inclusive = true }
@@ -86,82 +76,140 @@ fun NavGraph(
         }
 
         // 4. Dashboard Page
-        composable(Screen.Dashboard.route) {
-            val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
+        composable(
+            route = "dashboard/{userId}/{username}",
+            arguments = listOf(
+                navArgument("userId") { type = NavType.StringType },
+                navArgument("username") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId") ?: "0"
+            val username = backStackEntry.arguments?.getString("username") ?: "Duelist"
+            val inventoryViewModel: InventoryViewModel = viewModel(factory = myAppFactory)
 
             DashboardScreen(
-                viewModel = inventoryViewModel, // Kirim ViewModel
-                userId = "user_1",
-                onNavigateToInventory = { navController.navigate(Screen.Inventory.route) },
-                onNavigateToMarketplace = { navController.navigate(Screen.Marketplace.route) },
-                onNavigateToSettings = {
-                    navController.navigate("settings")
-                }
+                viewModel = inventoryViewModel,
+                username = username,
+                userId = userId,
+                onNavigateToInventory = {
+                    navController.navigate("inventory/$userId/$username") {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToMarketplace = {
+                    navController.navigate("marketplace/$userId/$username") {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToSettings = { navController.navigate("settings") },
             )
         }
 
-        // 5. Inventory Page (Placeholder)
-        composable(Screen.Inventory.route) {
-            val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
+        // 5. Inventory Page
+        composable(
+            route = "inventory/{userId}/{username}",
+            arguments = listOf(
+                navArgument("userId") { type = NavType.StringType },
+                navArgument("username") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId") ?: "0"
+            val username = backStackEntry.arguments?.getString("username") ?: "Duelist"
+            val inventoryViewModel: InventoryViewModel = viewModel(factory = myAppFactory)
+
             InventoryScreen(
                 viewModel = inventoryViewModel,
-                userId = "user_1",
-                onNavigateBack = { navController.popBackStack() },
+                userId = userId,
+                // PERBAIKAN: Jangan popBackStack, tapi Navigasi ke Dashboard
+                onNavigateBack = {
+                    navController.navigate("dashboard/$userId/$username") {
+                        popUpTo("dashboard/$userId/$username") { inclusive = true }
+                    }
+                },
                 onNavigateToAddEdit = { cardId ->
-                    // Navigasi ke screen edit sambil bawa ID
-                    navController.navigate("add_edit?cardId=$cardId")
-                }
+                    navController.navigate("add_edit/$userId?cardId=$cardId")
+                },
+                onNavigateToDashboard = {
+                    navController.navigate("dashboard/$userId/$username") {
+                        popUpTo("dashboard/$userId/$username") { inclusive = true }
+                    }
+                },
+                onNavigateToMarketplace = {
+                    navController.navigate("marketplace/$userId/$username") {
+                        launchSingleTop = true
+                        popUpTo("dashboard/$userId/$username") { inclusive = false }
+                    }
+                },
+                onNavigateToSettings = { navController.navigate("settings") }
             )
         }
 
+        // 6. Marketplace Page
         composable(
-            route = "add_edit?cardId={cardId}",
-            arguments = listOf(navArgument("cardId") { type = NavType.IntType; defaultValue = 0 })
+            route = "marketplace/{userId}/{username}",
+            arguments = listOf(
+                navArgument("userId") { type = NavType.StringType },
+                navArgument("username") { type = NavType.StringType }
+            )
         ) { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId") ?: "0"
+            val username = backStackEntry.arguments?.getString("username") ?: "Duelist"
+            val marketplaceViewModel: MarketplaceViewModel = viewModel(factory = myAppFactory)
+
+            MarketplaceScreen(
+                viewModel = marketplaceViewModel,
+                userId = userId,
+                // PERBAIKAN: Jangan popBackStack, tapi Navigasi ke Dashboard
+                onNavigateBack = {
+                    navController.navigate("dashboard/$userId/$username") {
+                        popUpTo("dashboard/$userId/$username") { inclusive = true }
+                    }
+                },
+                onNavigateToDashboard = {
+                    navController.navigate("dashboard/$userId/$username") {
+                        popUpTo("dashboard/$userId/$username") { inclusive = true }
+                    }
+                },
+                onNavigateToInventory = {
+                    navController.navigate("inventory/$userId/$username") {
+                        launchSingleTop = true
+                        popUpTo("dashboard/$userId/$username") { inclusive = false }
+                    }
+                },
+                onNavigateToSettings = { navController.navigate("settings") }
+            )
+        }
+
+        // 7. Add/Edit Card Screen
+        composable(
+            route = "add_edit/{userId}?cardId={cardId}",
+            arguments = listOf(
+                navArgument("userId") { type = NavType.StringType },
+                navArgument("cardId") { type = NavType.IntType; defaultValue = 0 }
+            )
+        ) { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId") ?: "0"
             val cardId = backStackEntry.arguments?.getInt("cardId") ?: 0
-            val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
+            val inventoryViewModel: InventoryViewModel = viewModel(factory = myAppFactory)
 
             AddEditCardScreen(
                 viewModel = inventoryViewModel,
                 cardId = cardId,
-                userId = "user_1",
+                userId = userId,
+                // Kalau di sini boleh popBackStack karena form pasti numpuk di atas Inventory
                 onNavigateBack = { navController.popBackStack() }
             )
         }
 
-        // 6. Marketplace Page (Placeholder)
-        composable(Screen.Marketplace.route) {
-            val marketplaceViewModel: MarketplaceViewModel = viewModel(factory = localFactory)
-
-            MarketplaceScreen(
-                viewModel = marketplaceViewModel,
-                userId = "user_1", // Ingat ganti ini ke "user_2" jika mau tes beli punya user_1
-                onNavigateToDashboard = {
-                    // Balik ke Dashboard, hapus stack agar tidak menumpuk
-                    navController.navigate(Screen.Dashboard.route) {
-                        popUpTo(Screen.Dashboard.route) { inclusive = true }
-                    }
-                },
-                onNavigateToInventory = {
-                    navController.navigate(Screen.Inventory.route)
-                },
-                onNavigateToSettings = {
-                    navController.navigate("settings")
-                }
-            )
-        }
+        // 8. Settings
         composable("settings") {
-            val authViewModel: AuthViewModel = viewModel(factory = localFactory)
-
+            val authViewModel: AuthViewModel = viewModel(factory = myAppFactory)
             SettingsScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onLogout = {
-                    // 1. Reset State Login (Opsional, agar bersih)
                     authViewModel.resetState()
-
-                    // 2. Navigasi ke Main Screen & HAPUS SEMUA HISTORY
                     navController.navigate(Screen.Main.route) {
-                        popUpTo(0) { inclusive = true } // Hapus tumpukan layar sampai habis
+                        popUpTo(0) { inclusive = true }
                     }
                 }
             )

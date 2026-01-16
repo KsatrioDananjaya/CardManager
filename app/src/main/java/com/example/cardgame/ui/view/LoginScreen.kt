@@ -20,7 +20,7 @@ import com.example.cardgame.ui.viewmodel.LoginState
 @Composable
 fun LoginScreen(
     viewModel: AuthViewModel,
-    onLoginSuccess: () -> Unit,
+    onLoginSuccess: (String, String) -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
     // State lokal untuk input teks
@@ -37,9 +37,13 @@ fun LoginScreen(
     LaunchedEffect(loginState) {
         when (loginState) {
             is LoginState.Success -> {
+                val user = (loginState as LoginState.Success).user
                 Toast.makeText(context, "Login Berhasil!", Toast.LENGTH_SHORT).show()
-                onLoginSuccess() // Pindah ke Dashboard
-                viewModel.resetState() // Reset agar pas kembali tidak auto-login lagi
+
+                // Kirim user.id.toString() karena navigasi Room/Compose butuh String
+                onLoginSuccess(user.id.toString(), user.username)
+
+                viewModel.resetState()
             }
             is LoginState.Error -> {
                 val errorMsg = (loginState as LoginState.Error).message

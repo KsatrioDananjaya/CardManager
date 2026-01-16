@@ -18,11 +18,16 @@ class AuthViewModel(private val repository: CardRepository) : ViewModel() {
     fun login(username: String, pass: String) {
         viewModelScope.launch {
             _loginStatus.value = LoginState.Loading
-            val user = repository.login(username, pass)
-            if (user != null) {
-                _loginStatus.value = LoginState.Success(user)
-            } else {
-                _loginStatus.value = LoginState.Error("Username atau Password salah")
+            try {
+                val user = repository.login(username, pass)
+                if (user != null) {
+                    // UBAH BARIS INI: Kirim object user ke state Success
+                    _loginStatus.value = LoginState.Success(user)
+                } else {
+                    _loginStatus.value = LoginState.Error("Username atau Password salah")
+                }
+            } catch (e: Exception) {
+                _loginStatus.value = LoginState.Error("Terjadi kesalahan: ${e.message}")
             }
         }
     }
@@ -51,7 +56,10 @@ class AuthViewModel(private val repository: CardRepository) : ViewModel() {
 sealed class LoginState {
     object Idle : LoginState()
     object Loading : LoginState()
+
+    // UBAH BARIS INI: Tambahkan parameter 'user'
     data class Success(val user: UserEntity) : LoginState()
-    object SuccessRegister : LoginState()
+
+    object SuccessRegister : LoginState() // Register tetap object biasa
     data class Error(val message: String) : LoginState()
 }

@@ -1,15 +1,19 @@
 package com.example.cardgame.ui.view
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +36,9 @@ fun InventoryScreen(
     userId: String, // ID user yang sedang login
     onNavigateBack: () -> Unit,
     onNavigateToAddEdit: (Int) -> Unit,
+    onNavigateToDashboard: () -> Unit,
+    onNavigateToMarketplace: () -> Unit,
+    onNavigateToSettings: () -> Unit
 
 ) {
     var showDeleteDialog by remember { mutableStateOf<CardEntity?>(null) }
@@ -41,58 +48,100 @@ fun InventoryScreen(
     val myCards by viewModel.getMyCards(userId).collectAsState(initial = emptyList())
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Inventory Saya") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.Home, contentDescription = "Dashboard") },
+                    label = { Text("Dashboard") },
+                    selected = false,
+                    onClick = onNavigateToDashboard
                 )
-            )
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Market") },
+                    label = { Text("Market") },
+                    selected = false,
+                    onClick = onNavigateToMarketplace
+                )
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.AddCircle, contentDescription = "Inventory") },
+                    label = { Text("Inventory") },
+                    selected = true, // Sedang aktif
+                    onClick = { /* Sudah di sini */ }
+                )
+            }
         },
         floatingActionButton = {
-            // Tombol (+) Mengarah ke Form Tambah (ID = 0)
             FloatingActionButton(onClick = { onNavigateToAddEdit(0) }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Card")
+                Icon(Icons.Default.Add, contentDescription = "Add")
             }
         }
     ) { innerPadding ->
 
-        if (myCards.isEmpty()) {
-            // Tampilan jika kosong
-            Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Belum ada kartu. Tekan + untuk gacha!", color = Color.Gray)
+        // GUNAKAN BOX UNTUK HEADER CUSTOM
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding) // Padding hanya dari BottomBar
+        ) {
+            // 1. KONTEN GRID (Diberi padding atas agar tidak tertutup Header)
+            if (myCards.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Inventory Kosong", color = Color.Gray)
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(top = 60.dp, bottom = 80.dp, start = 8.dp, end = 8.dp), // Top padding untuk header
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(myCards) { card ->
+                        CardItem(
+                            card = card,
+                            onSellClick = {
+                                if (!card.isPublic) {
+                                    showPublicError = true
+                                } else {
+                                    showPriceDialog = card
+                                }
+                            },
+                            onDeleteClick = { showDeleteDialog = card },
+                            onEditClick = { onNavigateToAddEdit(card.id) }
+                        )
+                    }
+                }
             }
-        } else {
-            // Tampilan Grid Kartu
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2), // 2 Kolom
-                contentPadding = innerPadding,
-                modifier = Modifier.fillMaxSize().padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+            // 2. HEADER CUSTOM (Melayang di Atas)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp) // Tinggi standar TopBar
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) // Sedikit transparan
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                items(myCards) { card ->
-                    CardItem(
-                        card = card,
-                        onSellClick = {
-                            if (!card.isPublic) {
-                                showPublicError = true
-                            } else {
-                                showPriceDialog = card
-                            }
-                        },
-                        onDeleteClick = { showDeleteDialog = card },
-                        onEditClick = { onNavigateToAddEdit(card.id) }
-                    )
+                // Kiri: Floating Button Kembali (Versi Icon Button)
+                IconButton(
+                    onClick = onNavigateBack,
+                    modifier = Modifier.background(Color.Transparent) // Bisa dikasih background bulat kalau mau floating banget
+                ) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                }
+
+                // Tengah: Judul Inventory
+                Text(
+                    text = "Inventory",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                // Kanan: Settings
+                IconButton(onClick = onNavigateToSettings) {
+                    Icon(Icons.Default.Settings, contentDescription = "Settings")
                 }
             }
 

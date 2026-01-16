@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -33,6 +35,7 @@ import com.example.cardgame.data.model.CardEntity
 import com.example.cardgame.ui.viewmodel.InventoryViewModel
 import com.example.cardgame.R
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     username: String = "Duelist", // Default name jika belum ada data real
@@ -40,38 +43,48 @@ fun DashboardScreen(
     userId: String,
     onNavigateToInventory: () -> Unit,
     onNavigateToMarketplace: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
 ) {
 
     val publicCards by viewModel.getMyPublicCards(userId).collectAsState(initial = emptyList())
 
     Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Dashboard", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                },
+                actions = {
+                    // Tombol Settings (Kanan Atas)
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            )
+        },
         bottomBar = {
             // --- BAGIAN BAWAH: Custom Navigation Bar ---
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                // Item 1: Marketplace
+            NavigationBar {
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.Home, contentDescription = "Dashboard") },
+                    label = { Text("Dashboard") },
+                    selected = true, // Sedang aktif
+                    onClick = { /* Sudah di sini */ }
+                )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Market") },
                     label = { Text("Market") },
                     selected = false,
                     onClick = onNavigateToMarketplace
                 )
-                // Item 2: Inventory
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.AddCircle, contentDescription = "Inventory") },
                     label = { Text("Inventory") },
                     selected = false,
                     onClick = onNavigateToInventory
-                )
-                // Item 3: Settings
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
-                    selected = false,
-                    onClick = onNavigateToSettings
                 )
             }
         }

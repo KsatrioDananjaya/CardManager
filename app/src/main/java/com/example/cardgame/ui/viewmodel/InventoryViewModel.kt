@@ -10,8 +10,9 @@ import kotlinx.coroutines.launch
 
 class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
 
-    fun getMyCards(userId: String): Flow<List<CardEntity>> = repository.getMyCards(userId)
-
+    fun getMyCards(userId: String): Flow<List<CardEntity>> =
+        repository.getMyCards(userId)
+    // Pastikan di DAO query-nya: SELECT * FROM cards WHERE ownerId = :userId
     suspend fun getCardById(id: Int): CardEntity? {
         return repository.getCardById(id)
     }
@@ -67,6 +68,7 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
         repository.getMyCards(userId).map { list ->
             list.filter { it.isPublic }
         }
+
 
     // Menjual kartu (mengubah status jadi public)
     fun sellCard(card: CardEntity) {
