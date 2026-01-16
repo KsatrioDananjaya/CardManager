@@ -18,8 +18,11 @@ import com.example.cardgame.ui.view.DashboardScreen
 import com.example.cardgame.ui.view.InventoryScreen
 import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.view.LoginScreen
+import com.example.cardgame.ui.view.MarketplaceScreen
 import com.example.cardgame.ui.view.RegisterScreen
+import com.example.cardgame.ui.view.SettingsScreen
 import com.example.cardgame.ui.viewmodel.InventoryViewModel
+import com.example.cardgame.ui.viewmodel.MarketplaceViewModel
 
 @Composable
 fun NavGraph(
@@ -84,17 +87,15 @@ fun NavGraph(
 
         // 4. Dashboard Page
         composable(Screen.Dashboard.route) {
-            // Nanti kita bisa ambil username asli dari ViewModel/Database
+            val inventoryViewModel: InventoryViewModel = viewModel(factory = localFactory)
+
             DashboardScreen(
-                username = "Ksatrio", // Sementara hardcode atau ambil dari UserEntity nanti
-                onNavigateToInventory = {
-                    navController.navigate(Screen.Inventory.route)
-                },
-                onNavigateToMarketplace = {
-                    navController.navigate(Screen.Marketplace.route)
-                },
+                viewModel = inventoryViewModel, // Kirim ViewModel
+                userId = "user_1",
+                onNavigateToInventory = { navController.navigate(Screen.Inventory.route) },
+                onNavigateToMarketplace = { navController.navigate(Screen.Marketplace.route) },
                 onNavigateToSettings = {
-                    // navController.navigate("settings") // Jika nanti ada halaman setting
+                    navController.navigate("settings")
                 }
             )
         }
@@ -130,7 +131,40 @@ fun NavGraph(
 
         // 6. Marketplace Page (Placeholder)
         composable(Screen.Marketplace.route) {
-            Text("Ini Marketplace")
+            val marketplaceViewModel: MarketplaceViewModel = viewModel(factory = localFactory)
+
+            MarketplaceScreen(
+                viewModel = marketplaceViewModel,
+                userId = "user_1", // Ingat ganti ini ke "user_2" jika mau tes beli punya user_1
+                onNavigateToDashboard = {
+                    // Balik ke Dashboard, hapus stack agar tidak menumpuk
+                    navController.navigate(Screen.Dashboard.route) {
+                        popUpTo(Screen.Dashboard.route) { inclusive = true }
+                    }
+                },
+                onNavigateToInventory = {
+                    navController.navigate(Screen.Inventory.route)
+                },
+                onNavigateToSettings = {
+                    navController.navigate("settings")
+                }
+            )
+        }
+        composable("settings") {
+            val authViewModel: AuthViewModel = viewModel(factory = localFactory)
+
+            SettingsScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onLogout = {
+                    // 1. Reset State Login (Opsional, agar bersih)
+                    authViewModel.resetState()
+
+                    // 2. Navigasi ke Main Screen & HAPUS SEMUA HISTORY
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(0) { inclusive = true } // Hapus tumpukan layar sampai habis
+                    }
+                }
+            )
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.example.cardgame.ui.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.filled.AddCircle
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -14,22 +17,34 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.cardgame.data.model.CardEntity
+import com.example.cardgame.ui.viewmodel.InventoryViewModel
+import com.example.cardgame.R
 
 @Composable
 fun DashboardScreen(
     username: String = "Duelist", // Default name jika belum ada data real
+    viewModel: InventoryViewModel, // Tambahkan ViewModel di sini
+    userId: String,
     onNavigateToInventory: () -> Unit,
     onNavigateToMarketplace: () -> Unit,
     onNavigateToSettings: () -> Unit
 ) {
+
+    val publicCards by viewModel.getMyPublicCards(userId).collectAsState(initial = emptyList())
+
     Scaffold(
         bottomBar = {
             // --- BAGIAN BAWAH: Custom Navigation Bar ---
@@ -101,29 +116,64 @@ fun DashboardScreen(
 
             // 3. Area Koleksi Publik (Bordered Box)
             Text(
-                text = "My Collection",
-                style = MaterialTheme.typography.titleMedium
+                text = "My Collection (${publicCards.size})",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp), // Tinggi area kartu
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+            if (publicCards.isEmpty()) {
+                // Tampilan jika belum ada kartu publik
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
-                    // Placeholder karena kita belum menyambungkan data kartu
-                    Text(
-                        text = "Belum ada kartu yang dipamerkan",
-                        color = Color.Gray
-                    )
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Belum ada kartu publik", color = Color.Gray)
+                    }
+                }
+            } else {
+                // TAMPILAN KARTU DARI KIRI KE KANAN
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp)
+                ) {
+                    items(publicCards) { card ->
+                        DashboardCardItem(card)
+                    }
                 }
             }
+        }
+    }
+}
+@Composable
+fun DashboardCardItem(card: CardEntity) {
+    val cardImages = listOf(
+        R.drawable.img_card_1, R.drawable.img_card_2,
+        R.drawable.img_card_3, R.drawable.img_card_4, R.drawable.img_card_5
+    )
+
+    Card(
+        modifier = Modifier.width(110.dp), // Ukuran lebih kecil untuk Dashboard
+        shape = RoundedCornerShape(8.dp),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column {
+            Image(
+                painter = painterResource(id = cardImages[card.imageIndex % cardImages.size]),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().height(140.dp),
+                contentScale = ContentScale.Crop
+            )
+            Text(
+                text = card.name,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(4.dp),
+                maxLines = 1,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
