@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import com.example.cardgame.ui.view.MainScreen
 import androidx.compose.material3.Text
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.cardgame.ui.ViewModelFactory
 import com.example.cardgame.ui.auth.AuthViewModel
 import com.example.cardgame.ui.view.LoginScreen
 
