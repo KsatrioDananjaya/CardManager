@@ -15,12 +15,11 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
 
     fun addDummyCard(userId: String) {
         viewModelScope.launch {
-            // PERBAIKAN DI SINI:
-            // Sesuaikan isi kartu dengan CardEntity Anda
             val newCard = CardEntity(
                 name = "Monster #${(1..100).random()}",
-                cardSet = listOf("Base Set", "Expansion 1", "Promo").random(), // Ganti rarity jadi cardSet
-                price = (1000..100000).random().toDouble(), // Tambahkan Harga acak
+                cardSet = listOf("Base Set", "Expansion 1", "Promo").random(),
+                price = (1000..100000).random().toDouble(),
+                imageIndex = (0..4).random(), // <--- LOGIKA ACAK (Pilih angka 0 s/d 4)
                 ownerId = userId
             )
             repository.addCard(newCard)

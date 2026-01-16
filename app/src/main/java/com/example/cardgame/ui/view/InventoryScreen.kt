@@ -1,5 +1,6 @@
 package com.example.cardgame.ui.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -14,10 +15,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cardgame.data.model.CardEntity
 import com.example.cardgame.ui.viewmodel.InventoryViewModel
+import com.example.cardgame.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,37 +92,67 @@ fun CardItem(
     onSellClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
+    val cardImages = listOf(
+        R.drawable.img_card_1,
+        R.drawable.img_card_2,
+        R.drawable.img_card_3,
+        R.drawable.img_card_4,
+        R.drawable.img_card_5
+    )
+
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = card.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1
-            )
-            Text(
-                text = "Rarity: ${card.rarity}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+        Column { // Hapus padding di Column utama agar gambar full width
 
-            // Tombol Aksi
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                // Tombol Jual
-                if (!card.isPublic) {
-                    IconButton(onClick = onSellClick) {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = "Jual", tint = Color(0xFF4CAF50))
+            // 2. Tampilkan Gambar Paling Atas
+            // Mengambil gambar berdasarkan index yang tersimpan di database
+            // Gunakan modulo (%) agar aman jika index melebihi jumlah gambar
+            Image(
+                painter = painterResource(id = cardImages[card.imageIndex % cardImages.size]),
+                contentDescription = "Card Image",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp), // Tinggi gambar
+                contentScale = ContentScale.Crop // Agar gambar memenuhi kotak (crop rapi)
+            )
+
+            // Info Kartu (Berikan padding di sini)
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = card.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1
+                )
+                Text(
+                    text = "Set: ${card.cardSet}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                Text(
+                    text = "Rp ${card.price.toInt()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Tombol Aksi
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    if (!card.isPublic) {
+                        IconButton(onClick = onSellClick) {
+                            Icon(Icons.Default.ShoppingCart, contentDescription = "Jual", tint = Color(0xFF4CAF50))
+                        }
+                    } else {
+                        Text("Dijual", fontSize = 10.sp, color = Color.Blue, modifier = Modifier.align(Alignment.CenterVertically))
                     }
-                } else {
-                    Text("Dijual", fontSize = 10.sp, color = Color.Blue, modifier = Modifier.align(Alignment.CenterVertically))
-                }
 
-                // Tombol Hapus
-                IconButton(onClick = onDeleteClick) {
-                    Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+                    IconButton(onClick = onDeleteClick) {
+                        Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         }
