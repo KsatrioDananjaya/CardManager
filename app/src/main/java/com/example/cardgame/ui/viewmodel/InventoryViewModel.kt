@@ -15,41 +15,42 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
         return repository.getCardById(id)
     }
 
-    // Fungsi Gabungan: Tambah Baru atau Update
+
+    fun setPriceAndSell(card: CardEntity, price: Double) {
+        viewModelScope.launch {
+            val updatedCard = card.copy(price = price, isSold = false) // isSold false karena baru dipajang
+            repository.updateCard(updatedCard)
+        }
+    }
+
     fun saveCard(
-        id: Int = 0, // 0 artinya baru, >0 artinya update
+        id: Int = 0,
         name: String,
         description: String,
         isPublic: Boolean,
         ownerId: String,
-        // Data yang tidak diedit user (di-pass dari existing atau generate baru)
-        imageIndex: Int? = null,
-        cardSet: String? = null,
-        price: Double? = null
+        imageIndex: Int
     ) {
         viewModelScope.launch {
             if (id == 0) {
-                // --- LOGIKA TAMBAH BARU (CREATE) ---
                 val newCard = CardEntity(
                     name = name,
                     description = description,
                     isPublic = isPublic,
                     ownerId = ownerId,
-                    // Randomizer (User tidak bisa edit ini)
-                    imageIndex = (0..4).random(),
+                    imageIndex = imageIndex,
                     cardSet = listOf("Base Set", "Expansion 1", "Promo").random(),
-                    price = (1000..100000).random().toDouble()
+                    price = 0.0 // Harga awal 0.0 sesuai permintaan
                 )
                 repository.addCard(newCard)
             } else {
-                // --- LOGIKA EDIT (UPDATE) ---
-                // Kita butuh data lama untuk imageIndex, price, dll agar tidak berubah
                 val oldCard = repository.getCardById(id)
                 if (oldCard != null) {
                     val updatedCard = oldCard.copy(
                         name = name,
                         description = description,
-                        isPublic = isPublic
+                        isPublic = isPublic,
+                        imageIndex = imageIndex
                     )
                     repository.updateCard(updatedCard)
                 }

@@ -20,7 +20,9 @@ class CardRepository(private val cardDao: CardDao, private val userDao: UserDao)
 
     suspend fun deleteCard(card: CardEntity) = cardDao.deleteCard(card)
 
-    suspend fun getCardById(id: Int) = cardDao.getCardById(id)
+    suspend fun getCardById(id: Int): CardEntity? {
+        return cardDao.getCardById(id)
+    }
 
     // Logika Jual: Mengubah status agar muncul di Marketplace
     suspend fun sellCard(card: CardEntity) {

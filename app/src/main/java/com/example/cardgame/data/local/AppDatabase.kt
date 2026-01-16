@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 import com.example.cardgame.data.model.CardEntity
 import com.example.cardgame.data.model.UserEntity
 
-@Database(entities = [CardEntity::class, UserEntity::class], version = 1, exportSchema = false)
+@Database(entities = [CardEntity::class, UserEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun cardDao(): CardDao

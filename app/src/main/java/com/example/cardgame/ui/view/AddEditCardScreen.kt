@@ -62,13 +62,19 @@ fun AddEditCardScreen(
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 1. Gambar (Read Only / Random)
-            Card(elevation = CardDefaults.cardElevation(4.dp)) {
+            Card(
+                elevation = CardDefaults.cardElevation(4.dp),
+                modifier = Modifier
+                    .width(180.dp) // Kita batasi lebarnya (Horizontally smaller)
+                    .padding(top = 16.dp)
+            ) {
                 Image(
                     painter = painterResource(id = cardImages[imageIndexDisplay % cardImages.size]),
                     contentDescription = null,
-                    modifier = Modifier.height(200.dp).fillMaxWidth(),
-                    contentScale = ContentScale.Crop
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp), // Tinggi lebih besar dari lebar agar jadi persegi panjang
+                    contentScale = ContentScale.Fit // Agar gambar terlihat utuh tanpa terpotong
                 )
             }
             Text("(Gambar dipilih otomatis oleh sistem)", style = MaterialTheme.typography.bodySmall)
@@ -115,9 +121,10 @@ fun AddEditCardScreen(
                         name = name,
                         description = description,
                         isPublic = isPublic,
-                        ownerId = userId
+                        ownerId = userId,
+                        imageIndex = imageIndexDisplay // <-- Kirim index yang tampil di preview
                     )
-                    onNavigateBack() // Kembali ke Inventory
+                    onNavigateBack()
                 },
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {

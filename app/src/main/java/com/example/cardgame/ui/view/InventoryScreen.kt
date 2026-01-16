@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cardgame.data.model.CardEntity
@@ -30,9 +31,13 @@ fun InventoryScreen(
     viewModel: InventoryViewModel,
     userId: String, // ID user yang sedang login
     onNavigateBack: () -> Unit,
-    onNavigateToAddEdit: (Int) -> Unit
+    onNavigateToAddEdit: (Int) -> Unit,
+
 ) {
-    // Mengambil data kartu secara real-time
+    var showDeleteDialog by remember { mutableStateOf<CardEntity?>(null) }
+    var showPriceDialog by remember { mutableStateOf<CardEntity?>(null) }
+    var showPublicError by remember { mutableStateOf(false) }
+    var inputPrice by remember { mutableStateOf("") }
     val myCards by viewModel.getMyCards(userId).collectAsState(initial = emptyList())
 
     Scaffold(
@@ -78,11 +83,87 @@ fun InventoryScreen(
                 items(myCards) { card ->
                     CardItem(
                         card = card,
-                        onSellClick = { viewModel.sellCard(card) },
-                        onDeleteClick = { viewModel.deleteCard(card) },
-                        onEditClick = { onNavigateToAddEdit(card.id) } // <--- Aksi Edit
+                        onSellClick = {
+                            if (!card.isPublic) {
+                                showPublicError = true
+                            } else {
+                                showPriceDialog = card
+                            }
+                        },
+                        onDeleteClick = { showDeleteDialog = card },
+                        onEditClick = { onNavigateToAddEdit(card.id) }
                     )
                 }
+            }
+
+            // --- 1. Pop-up Error Belum Publik ---
+            if (showPublicError) {
+                AlertDialog(
+                    onDismissRequest = { showPublicError = false },
+                    title = { Text("Error") },
+                    text = { Text("Kartu harus publik jika ingin dijual!") },
+                    confirmButton = {
+                        TextButton(onClick = { showPublicError = false }) { Text("OK") }
+                    }
+                )
+            }
+
+            // --- 2. Pop-up Input Harga ---
+            if (showPriceDialog != null) {
+                AlertDialog(
+                    onDismissRequest = { showPriceDialog = null },
+                    title = { Text("Jual Kartu") },
+                    text = {
+                        Column {
+                            Text("Mau harga berapa untuk dijual?")
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = inputPrice,
+                                onValueChange = {
+                                    if (it.all { char -> char.isDigit() }) inputPrice = it
+                                },
+                                label = { Text("Harga") },
+                                prefix = { Text("Rp. ") },
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        Button(onClick = {
+                            val price = inputPrice.toDoubleOrNull() ?: 0.0
+                            viewModel.setPriceAndSell(showPriceDialog!!, price)
+                            showPriceDialog = null
+                            inputPrice = ""
+                        }) { Text("Jual") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showPriceDialog = null }) { Text("Batal") }
+                    }
+                )
+            }
+
+            // --- 3. Pop-up Konfirmasi Delete ---
+            if (showDeleteDialog != null) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteDialog = null },
+                    title = { Text("Hapus Kartu") },
+                    text = { Text("Apakah Anda yakin ingin menghapus kartu ${showDeleteDialog?.name}?") },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                viewModel.deleteCard(showDeleteDialog!!)
+                                showDeleteDialog = null
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        ) { Text("Hapus", color = Color.White) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteDialog = null }) { Text("Batal") }
+                    }
+                )
             }
         }
     }
@@ -111,16 +192,14 @@ fun CardItem(
     ) {
         Column { // Hapus padding di Column utama agar gambar full width
 
-            // 2. Tampilkan Gambar Paling Atas
-            // Mengambil gambar berdasarkan index yang tersimpan di database
-            // Gunakan modulo (%) agar aman jika index melebihi jumlah gambar
+            // Di dalam CardItem (InventoryScreen.kt)
             Image(
                 painter = painterResource(id = cardImages[card.imageIndex % cardImages.size]),
-                contentDescription = "Card Image",
+                contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp), // Tinggi gambar
-                contentScale = ContentScale.Crop // Agar gambar memenuhi kotak (crop rapi)
+                    .height(220.dp), // Dinaikkan dari 120.dp agar lebih tinggi (portrait)
+                contentScale = ContentScale.FillWidth // Memastikan lebar penuh, tinggi mengikuti
             )
 
             // Info Kartu (Berikan padding di sini)
@@ -136,10 +215,10 @@ fun CardItem(
                     color = MaterialTheme.colorScheme.secondary
                 )
                 Text(
-                    text = "Rp ${card.price.toInt()}",
+                    text = if (card.price > 0) "Rp ${card.price.toInt()}" else "Belum Dijual",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Bold,
+                    color = if (card.price > 0) MaterialTheme.colorScheme.primary else Color.Gray
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -150,12 +229,8 @@ fun CardItem(
                         Icon(androidx.compose.material.icons.Icons.Default.Edit, contentDescription = "Edit")
                     }
 
-                    if (!card.isPublic) {
-                        IconButton(onClick = onSellClick) {
-                            Icon(Icons.Default.ShoppingCart, contentDescription = "Jual", tint = Color(0xFF4CAF50))
-                        }
-                    } else {
-                        Text("Dijual", fontSize = 10.sp, color = Color.Blue, modifier = Modifier.align(Alignment.CenterVertically))
+                    IconButton(onClick = onSellClick) {
+                        Icon(Icons.Default.ShoppingCart, contentDescription = "Jual", tint = Color(0xFF4CAF50))
                     }
 
                     IconButton(onClick = onDeleteClick) {

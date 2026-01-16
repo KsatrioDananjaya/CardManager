@@ -82,7 +82,7 @@ fun NavGraph(
             )
         }
 
-        // 4. Dashboard Page (Placeholder)
+        // 4. Dashboard Page
         composable(Screen.Dashboard.route) {
             // Nanti kita bisa ambil username asli dari ViewModel/Database
             DashboardScreen(
