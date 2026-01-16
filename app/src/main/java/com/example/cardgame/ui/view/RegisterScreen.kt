@@ -1,6 +1,7 @@
 package com.example.cardgame.ui.view
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -11,6 +12,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.cardgame.R
 import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.viewmodel.LoginState
@@ -18,8 +20,9 @@ import com.example.cardgame.ui.viewmodel.LoginState
 @Composable
 fun RegisterScreen(
     viewModel: AuthViewModel,
-    onRegisterSuccess: () -> Unit // Callback saat berhasil daftar
-) {
+    onRegisterSuccess: () -> Unit, // Callback saat berhasil daftar
+    onNavigateToLogin: () -> Unit
+    ) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -102,6 +105,18 @@ fun RegisterScreen(
             } else {
                 Text(text = stringResource(id = R.string.btn_register))
             }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // --- TAMBAHAN TEXT DI BAWAH ---
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = "Sudah punya akun? ", fontSize = 14.sp)
+            Text(
+                text = "Login disini",
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 14.sp,
+                modifier = Modifier.clickable { onNavigateToLogin() } // Aksi pindah halaman
+            )
         }
     }
 }
