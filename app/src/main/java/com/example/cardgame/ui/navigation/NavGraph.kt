@@ -40,30 +40,35 @@ fun NavGraph(
 
         // 2. Login Page
         composable(Screen.Login.route) {
-            // Panggil variabel yang sudah diganti namanya tadi
             val authViewModel: AuthViewModel = viewModel(factory = localFactory)
-
             LoginScreen(
                 viewModel = authViewModel,
                 onLoginSuccess = {
                     navController.navigate(Screen.Dashboard.route) {
                         popUpTo(Screen.Main.route) { inclusive = true }
                     }
+                },
+                // Tambahkan aksi ini: Pindah ke Register
+                onNavigateToRegister = {
+                    navController.navigate(Screen.Register.route)
                 }
             )
         }
 
         // 3. Register Page (Placeholder)
         composable(Screen.Register.route) {
-            // Gunakan factory yang sama (localFactory)
             val authViewModel: AuthViewModel = viewModel(factory = localFactory)
-
             RegisterScreen(
                 viewModel = authViewModel,
                 onRegisterSuccess = {
-                    // Jika berhasil daftar, navigasi ke halaman Login
+                    // Jika sukses register, auto ke login (atau bisa langsung dashboard kalau mau)
                     navController.navigate(Screen.Login.route) {
-                        // Hapus halaman register dari history agar user tidak back ke sini
+                        popUpTo(Screen.Register.route) { inclusive = true }
+                    }
+                },
+                // Tambahkan aksi ini: Pindah ke Login (jika user berubah pikiran)
+                onNavigateToLogin = {
+                    navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Register.route) { inclusive = true }
                     }
                 }
