@@ -2,10 +2,13 @@ package com.example.cardgame.ui.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
@@ -19,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -28,62 +32,52 @@ import androidx.compose.ui.unit.sp
 import com.example.cardgame.data.model.CardEntity
 import com.example.cardgame.ui.viewmodel.InventoryViewModel
 import com.example.cardgame.R
+import com.example.cardgame.ui.GlassBottomNavigation
+import com.example.cardgame.ui.glassEffect
+import com.example.cardgame.ui.theme.ThemeCyan
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryScreen(
     viewModel: InventoryViewModel,
-    userId: String, // ID user yang sedang login
+    userId: String,
     onNavigateBack: () -> Unit,
     onNavigateToAddEdit: (Int) -> Unit,
     onNavigateToDashboard: () -> Unit,
     onNavigateToMarketplace: () -> Unit,
     onNavigateToSettings: () -> Unit
-
 ) {
+    val myCards by viewModel.getMyCards(userId).collectAsState(initial = emptyList())
+
+    // --- 1. STATE UNTUK DIALOG ---
     var showDeleteDialog by remember { mutableStateOf<CardEntity?>(null) }
     var showPriceDialog by remember { mutableStateOf<CardEntity?>(null) }
     var showPublicError by remember { mutableStateOf(false) }
     var inputPrice by remember { mutableStateOf("") }
-    val myCards by viewModel.getMyCards(userId).collectAsState(initial = emptyList())
+
+    val backgroundColor = Color(0xFF121212)
 
     Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Dashboard") },
-                    label = { Text("Dashboard") },
-                    selected = false,
-                    onClick = onNavigateToDashboard
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Market") },
-                    label = { Text("Market") },
-                    selected = false,
-                    onClick = onNavigateToMarketplace
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.AddCircle, contentDescription = "Inventory") },
-                    label = { Text("Inventory") },
-                    selected = true, // Sedang aktif
-                    onClick = { /* Sudah di sini */ }
-                )
-            }
-        },
+        containerColor = backgroundColor,
         floatingActionButton = {
-            FloatingActionButton(onClick = { onNavigateToAddEdit(0) }) {
+            FloatingActionButton(
+                onClick = { onNavigateToAddEdit(0) },
+                containerColor = ThemeCyan,
+                contentColor = Color.Black,
+                shape = CircleShape,
+                modifier = Modifier.padding(bottom = 90.dp)
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
         }
     ) { innerPadding ->
 
-        // GUNAKAN BOX UNTUK HEADER CUSTOM
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding) // Padding hanya dari BottomBar
+                .padding(innerPadding)
         ) {
-            // 1. KONTEN GRID (Diberi padding atas agar tidak tertutup Header)
+            // --- KONTEN GRID ---
             if (myCards.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Inventory Kosong", color = Color.Gray)
@@ -91,212 +85,231 @@ fun InventoryScreen(
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(top = 60.dp, bottom = 80.dp, start = 8.dp, end = 8.dp), // Top padding untuk header
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(top = 100.dp, bottom = 120.dp, start = 16.dp, end = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     items(myCards) { card ->
-                        CardItem(
+                        AestheticCardItem(
                             card = card,
+                            onEditClick = { onNavigateToAddEdit(card.id) },
+                            // --- LOGIKA TOMBOL DELETE & SELL ---
+                            onDeleteClick = { showDeleteDialog = card },
                             onSellClick = {
                                 if (!card.isPublic) {
                                     showPublicError = true
                                 } else {
                                     showPriceDialog = card
                                 }
-                            },
-                            onDeleteClick = { showDeleteDialog = card },
-                            onEditClick = { onNavigateToAddEdit(card.id) }
+                            }
                         )
                     }
                 }
             }
 
-            // 2. HEADER CUSTOM (Melayang di Atas)
-            Row(
+            // --- GLASS TOP BAR ---
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp) // Tinggi standar TopBar
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) // Sedikit transparan
                     .align(Alignment.TopCenter)
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(top = 24.dp, start = 16.dp, end = 16.dp)
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .glassEffect()
             ) {
-                // Kiri: Floating Button Kembali (Versi Icon Button)
-                IconButton(
-                    onClick = onNavigateBack,
-                    modifier = Modifier.background(Color.Transparent) // Bisa dikasih background bulat kalau mau floating banget
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                }
-
-                // Tengah: Judul Inventory
-                Text(
-                    text = "Inventory",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-
-                // Kanan: Settings
-                IconButton(onClick = onNavigateToSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings")
-                }
-            }
-
-            // --- 1. Pop-up Error Belum Publik ---
-            if (showPublicError) {
-                AlertDialog(
-                    onDismissRequest = { showPublicError = false },
-                    title = { Text("Error") },
-                    text = { Text("Kartu harus publik jika ingin dijual!") },
-                    confirmButton = {
-                        TextButton(onClick = { showPublicError = false }) { Text("OK") }
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBack, "Back", tint = Color.White)
                     }
-                )
+                    Text(
+                        text = "Inventory",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, "Settings", tint = Color.White)
+                    }
+                }
             }
 
-            // --- 2. Pop-up Input Harga ---
-            if (showPriceDialog != null) {
-                AlertDialog(
-                    onDismissRequest = { showPriceDialog = null },
-                    title = { Text("Jual Kartu") },
-                    text = {
-                        Column {
-                            Text("Mau harga berapa untuk dijual?")
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = inputPrice,
-                                onValueChange = {
-                                    if (it.all { char -> char.isDigit() }) inputPrice = it
-                                },
-                                label = { Text("Harga") },
-                                prefix = { Text("Rp. ") },
-                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            )
+            // --- GLASS BOTTOM BAR ---
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                GlassBottomNavigation(
+                    currentRoute = "inventory",
+                    onNavigate = { route ->
+                        when(route) {
+                            "dashboard" -> onNavigateToDashboard()
+                            "marketplace" -> onNavigateToMarketplace()
                         }
-                    },
-                    confirmButton = {
-                        Button(onClick = {
-                            val price = inputPrice.toDoubleOrNull() ?: 0.0
-                            viewModel.setPriceAndSell(showPriceDialog!!, price)
-                            showPriceDialog = null
-                            inputPrice = ""
-                        }) { Text("Jual") }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showPriceDialog = null }) { Text("Batal") }
                     }
                 )
             }
+        }
 
-            // --- 3. Pop-up Konfirmasi Delete ---
-            if (showDeleteDialog != null) {
-                AlertDialog(
-                    onDismissRequest = { showDeleteDialog = null },
-                    title = { Text("Hapus Kartu") },
-                    text = { Text("Apakah Anda yakin ingin menghapus kartu ${showDeleteDialog?.name}?") },
-                    confirmButton = {
-                        Button(
-                            onClick = {
-                                viewModel.deleteCard(showDeleteDialog!!)
-                                showDeleteDialog = null
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                        ) { Text("Hapus", color = Color.White) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDeleteDialog = null }) { Text("Batal") }
+        // ================== DIALOG SECTION (POP-UPS) ==================
+
+        // 1. Dialog Error (Jika Kartu Private mau dijual)
+        if (showPublicError) {
+            AlertDialog(
+                onDismissRequest = { showPublicError = false },
+                containerColor = Color(0xFF1E1E1E), // Dark Background
+                title = { Text("Gagal", color = Color(0xFFF44336)) }, // Merah
+                text = { Text("Kartu harus diset ke 'Publik' dulu jika ingin dijual ke Marketplace.", color = Color.White) },
+                confirmButton = {
+                    TextButton(onClick = { showPublicError = false }) {
+                        Text("OK", color = ThemeCyan)
                     }
-                )
-            }
+                }
+            )
+        }
+
+        // 2. Dialog Jual (Input Harga)
+        if (showPriceDialog != null) {
+            AlertDialog(
+                onDismissRequest = { showPriceDialog = null },
+                containerColor = Color(0xFF1E1E1E),
+                title = { Text("Jual Kartu", color = ThemeCyan) },
+                text = {
+                    Column {
+                        Text("Mau dijual dengan harga berapa?", color = Color.White)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        OutlinedTextField(
+                            value = inputPrice,
+                            onValueChange = { if (it.all { char -> char.isDigit() }) inputPrice = it },
+                            label = { Text("Harga (IDR)") },
+                            prefix = { Text("Rp. ", color = ThemeCyan) },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = ThemeCyan,
+                                unfocusedBorderColor = Color.Gray,
+                                focusedLabelColor = ThemeCyan,
+                                unfocusedLabelColor = Color.Gray,
+                                cursorColor = ThemeCyan,
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White
+                            ),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            val price = inputPrice.toDoubleOrNull() ?: 0.0
+                            if (price > 0) {
+                                viewModel.setPriceAndSell(showPriceDialog!!, price)
+                                showPriceDialog = null
+                                inputPrice = ""
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ThemeCyan, contentColor = Color.Black)
+                    ) { Text("Jual Sekarang") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showPriceDialog = null }) {
+                        Text("Batal", color = Color.Gray)
+                    }
+                }
+            )
+        }
+
+        // 3. Dialog Hapus (Konfirmasi)
+        if (showDeleteDialog != null) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = null },
+                containerColor = Color(0xFF1E1E1E),
+                title = { Text("Hapus Kartu?", color = Color(0xFFF44336)) },
+                text = { Text("Apakah Anda yakin ingin menghapus '${showDeleteDialog?.name}'? Kartu yang dihapus tidak bisa kembali.", color = Color.White) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.deleteCard(showDeleteDialog!!)
+                            showDeleteDialog = null
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF44336)) // Tombol Merah
+                    ) { Text("Hapus", color = Color.White) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = null }) {
+                        Text("Batal", color = Color.Gray)
+                    }
+                }
+            )
         }
     }
 }
 
 // Komponen UI untuk Satu Kartu
 @Composable
-fun CardItem(
+fun AestheticCardItem(
     card: CardEntity,
-    onSellClick: () -> Unit,
+    onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
-    onEditClick: () -> Unit
+    onSellClick: () -> Unit
 ) {
     val cardImages = listOf(
-        R.drawable.img_card_1,
-        R.drawable.img_card_2,
-        R.drawable.img_card_3,
-        R.drawable.img_card_4,
-        R.drawable.img_card_5
+        R.drawable.img_card_1, R.drawable.img_card_2,
+        R.drawable.img_card_3, R.drawable.img_card_4, R.drawable.img_card_5
     )
 
     Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth()
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E)),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
     ) {
-        Column { // Hapus padding di Column utama agar gambar full width
-
-            // Di dalam CardItem (InventoryScreen.kt)
+        Column {
+            // Gambar Portrait
             Image(
                 painter = painterResource(id = cardImages[card.imageIndex % cardImages.size]),
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp), // Dinaikkan dari 120.dp agar lebih tinggi (portrait)
-                contentScale = ContentScale.FillWidth // Memastikan lebar penuh, tinggi mengikuti
+                    .aspectRatio(0.65f)
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                contentScale = ContentScale.Crop
             )
 
-            // Info Kartu (Berikan padding di sini)
             Column(modifier = Modifier.padding(12.dp)) {
-                Box(modifier = Modifier.padding(12.dp).fillMaxWidth()) {
-                    Column(modifier = Modifier.align(Alignment.TopStart)) {
-                        Text(
-                            text = card.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = "Set: ${card.cardSet}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            text = if (card.price > 0) "Rp ${card.price.toInt()}" else "Belum Dijual",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (card.price > 0) MaterialTheme.colorScheme.primary else Color.Gray
-                        )
-                    }
-
-                    // STATUS BADGE (Pojok Kanan Bawah dari area teks)
-                    Text(
-                        text = if (card.isPublic) "Publik" else "Private",
-                        color = if (card.isPublic) Color(0xFF4CAF50) else Color(0xFFF44336),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.align(Alignment.BottomEnd)
-                    )
-                }
+                Text(
+                    text = card.name,
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1
+                )
+                // HARGA BERWARNA CYAN
+                Text(
+                    text = if (card.price > 0) "Rp ${card.price.toInt()}" else "Belum Dijual",
+                    color = if (card.price > 0) ThemeCyan else Color.Gray, // <--- GANTI JADI CYAN
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold
+                )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Tombol Aksi
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    IconButton(onClick = onEditClick) {
-                        Icon(androidx.compose.material.icons.Icons.Default.Edit, contentDescription = "Edit")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    IconButton(onClick = onEditClick, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(16.dp))
                     }
-
-                    IconButton(onClick = onSellClick) {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = "Jual", tint = Color(0xFF4CAF50))
+                    IconButton(onClick = onSellClick, modifier = Modifier.size(24.dp)) {
+                        // Icon Jual tetap Hijau (agar intuitif) atau bisa ganti Cyan jika mau monokrom
+                        Icon(Icons.Default.ShoppingCart, null, tint = ThemeCyan, modifier = Modifier.size(16.dp))
                     }
-
-                    IconButton(onClick = onDeleteClick) {
-                        Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+                    IconButton(onClick = onDeleteClick, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Default.Delete, null, tint = Color(0xFFF44336), modifier = Modifier.size(16.dp))
                     }
                 }
             }

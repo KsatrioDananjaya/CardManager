@@ -1,19 +1,21 @@
 package com.example.cardgame.ui.view
 
-import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.cardgame.R
 import com.example.cardgame.ui.viewmodel.AuthViewModel
 import com.example.cardgame.ui.viewmodel.LoginState
@@ -24,33 +26,22 @@ fun LoginScreen(
     onLoginSuccess: (String, String) -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
-    // State lokal untuk input teks
+    // State
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-
-    // Mengambil context untuk menampilkan Toast
-    val context = LocalContext.current
-    // Mengamati status login dari ViewModel
-    val loginState by viewModel.loginStatus.collectAsState()
-
     var isUsernameEmpty by remember { mutableStateOf(false) }
     var isPasswordEmpty by remember { mutableStateOf(false) }
-    var isLoginError by remember { mutableStateOf(false) } // Salah password/user
+    var isLoginError by remember { mutableStateOf(false) }
 
-    // Reset error saat user mengetik
-    fun onUsernameChange(newVal: String) {
-        username = newVal
-        isUsernameEmpty = false
-        isLoginError = false
-    }
+    val loginState by viewModel.loginStatus.collectAsState()
 
-    fun onPasswordChange(newVal: String) {
-        password = newVal
-        isPasswordEmpty = false
-        isLoginError = false
-    }
+    // Theme Colors
+    val DarkBackground = Color(0xFF121212)
+    val ThemeCyan = Color(0xFF00E5FF)
 
-    // Efek samping (Side Effect) saat status berubah
+    // Logic
+    fun resetError() { isUsernameEmpty = false; isPasswordEmpty = false; isLoginError = false }
+
     LaunchedEffect(loginState) {
         when (loginState) {
             is LoginState.Success -> {
@@ -58,91 +49,135 @@ fun LoginScreen(
                 onLoginSuccess(user.id.toString(), user.username)
                 viewModel.resetState()
             }
-            is LoginState.Error -> {
-                // Jika ViewModel return error (salah pass/user)
-                isLoginError = true
-            }
+            is LoginState.Error -> isLoginError = true
             else -> {}
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(DarkBackground)
+            .padding(24.dp)
     ) {
-        Text(text = stringResource(R.string.title_login), style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // --- USERNAME FIELD ---
-        OutlinedTextField(
-            value = username,
-            onValueChange = { onUsernameChange(it) },
-            label = { Text("Username") },
-            modifier = Modifier.fillMaxWidth(),
-            isError = isUsernameEmpty || isLoginError, // Merah jika kosong ATAU salah login
-            supportingText = {
-                if (isUsernameEmpty) {
-                    Text("Jangan kosongkan!", color = MaterialTheme.colorScheme.error)
-                } else if (isLoginError) {
-                    Text("User atau Password salah", color = MaterialTheme.colorScheme.error)
-                }
-            }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // --- PASSWORD FIELD ---
-        OutlinedTextField(
-            value = password,
-            onValueChange = { onPasswordChange(it) },
-            label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-            isError = isPasswordEmpty || isLoginError,
-            supportingText = {
-                if (isPasswordEmpty) {
-                    Text("Jangan kosongkan!", color = MaterialTheme.colorScheme.error)
-                }
-            }
-        )
-
-        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
-
-        // Tombol Login
-        Button(
-            onClick = {
-                // 1. Validasi Input Kosong
-                isUsernameEmpty = username.isBlank()
-                isPasswordEmpty = password.isBlank()
-
-                // 2. Jika tidak ada yang kosong, baru coba Login
-                if (!isUsernameEmpty && !isPasswordEmpty) {
-                    viewModel.login(username, password)
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = loginState !is LoginState.Loading
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (loginState is LoginState.Loading) {
-                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
-            } else {
-                Text("Login")
+            Text(
+                text = stringResource(R.string.title_login), // "Login"
+                style = MaterialTheme.typography.headlineLarge,
+                color = Color.White,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // --- INPUT USERNAME ---
+            AestheticAuthField(
+                value = username,
+                onValueChange = { username = it; resetError() },
+                label = stringResource(R.string.label_username),
+                isError = isUsernameEmpty || isLoginError,
+                themeColor = ThemeCyan,
+                errorText = if (isUsernameEmpty) stringResource(R.string.err_empty_field) else if (isLoginError) "User/Pass Salah" else ""
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // --- INPUT PASSWORD ---
+            AestheticAuthField(
+                value = password,
+                onValueChange = { password = it; resetError() },
+                label = stringResource(R.string.label_password),
+                isError = isPasswordEmpty || isLoginError,
+                isPassword = true,
+                themeColor = ThemeCyan,
+                errorText = if (isPasswordEmpty) stringResource(R.string.err_empty_field) else ""
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // --- BUTTON LOGIN ---
+            Button(
+                onClick = {
+                    isUsernameEmpty = username.isBlank()
+                    isPasswordEmpty = password.isBlank()
+                    if (!isUsernameEmpty && !isPasswordEmpty) viewModel.login(username, password)
+                },
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = ThemeCyan, contentColor = Color.Black),
+                shape = RoundedCornerShape(12.dp),
+                enabled = loginState !is LoginState.Loading
+            ) {
+                if (loginState is LoginState.Loading) {
+                    CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(20.dp))
+                } else {
+                    Text(stringResource(R.string.btn_login), fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // --- LINK KE REGISTER ---
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Belum punya akun? ", color = Color.Gray)
+                Text(
+                    text = stringResource(R.string.btn_register),
+                    color = ThemeCyan,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { onNavigateToRegister() }
+                )
             }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
+@Composable
+fun AestheticAuthField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    isError: Boolean,
+    themeColor: Color,
+    errorText: String = "",
+    isPassword: Boolean = false
+) {
+    Column {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
+            isError = isError,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
 
-        // --- TAMBAHAN TEXT DI BAWAH ---
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "Belum punya akun? ", fontSize = 14.sp)
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+
+                focusedBorderColor = themeColor,
+                unfocusedBorderColor = Color.Gray,
+
+                focusedLabelColor = themeColor,
+                unfocusedLabelColor = Color.Gray,
+
+                cursorColor = themeColor,
+                errorBorderColor = Color.Red,
+                errorLabelColor = Color.Red
+            )
+        )
+        if (isError && errorText.isNotEmpty()) {
             Text(
-                text = "Registrasi disini",
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 14.sp,
-                modifier = Modifier.clickable { onNavigateToRegister() } // Aksi pindah halaman
+                text = errorText,
+                color = Color.Red,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
             )
         }
     }

@@ -6,8 +6,8 @@
     <string name="title_register">Daftar Akun</string>
     <string name="label_username">Username</string>
     <string name="label_password">Password</string>
-    <string name="btn_login">Masuk</string>
-    <string name="btn_register">Daftar</string>
+    <string name="btn_login">Sign in</string>
+    <string name="btn_register">Sign up</string>
 
     <string name="title_inventory">Koleksi Saya</string>
     <string name="btn_add_card">Tambah Kartu</string>
@@ -19,6 +19,10 @@
     <string name="status_private">Non-Publik</string>
     <string name="btn_save">Simpan</string>
     <string name="btn_sell">Jual ke Marketplace</string>
+
+    <string name="title_dashboard">Dashboard</string>
+    <string name="label_level">Level</string>
+    <string name="header_collection">My Collection</string>
 
     <string name="title_marketplace">Marketplace</string>
     <string name="btn_buy">Beli</string>

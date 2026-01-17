@@ -1,14 +1,16 @@
 package com.example.cardgame.ui.view
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -21,60 +23,104 @@ fun MainScreen(
     onNavigateToLogin: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
-    Column(
+    // Theme Colors
+    val DarkBackground = Color(0xFF121212)
+    val ThemeCyan = Color(0xFF00E5FF)
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(dimensionResource(id = R.dimen.padding_large)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+            .background(DarkBackground),
+        contentAlignment = Alignment.Center
     ) {
-
-        Spacer(modifier = Modifier.weight(0.5f))
-
-        Text(
-            text = stringResource(id = R.string.logoname)
-            , fontSize = 36.sp
-            , fontWeight = FontWeight.Bold
-        )
-        // Spacer atas agar logo benar-benar di tengah
-        Spacer(modifier = Modifier.weight(0.5f))
-
-        // 1. Logo Besar di Tengah
-        Image(
-            painter = painterResource(id = R.drawable.logo),
-            contentDescription = "App Logo",
-            modifier = Modifier.size(dimensionResource(id = R.dimen.auth_box_width))
+        // Background Gradient Halus (Opsional, agar tidak terlalu flat)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Black, Color(0xFF1A1A1A))
+                    )
+                )
         )
 
-        // Spacer tengah
-        Spacer(modifier = Modifier.weight(1f))
-
-        // 2. Tombol Login dan Register di Bawah
         Column(
-            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_medium))
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(32.dp)
         ) {
+
+            // --- LOGO IMAGE BESAR ---
+            // Menggantikan Icon Box sebelumnya dengan Image dari drawable
+            Image(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = "App Logo",
+                modifier = Modifier
+                    .size(280.dp) // Ukuran besar sesuai permintaan
+                    .padding(bottom = 16.dp),
+                contentScale = ContentScale.Fit // Agar gambar proporsional
+            )
+
+            // --- TITLE ---
+            Text(
+                text = stringResource(R.string.logoname), // "Card Game Manager"
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+
+            Text(
+                text = "Manage your deck like a pro.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Gray,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+
+            Spacer(modifier = Modifier.height(64.dp))
+
+            // --- ACTION BUTTONS ---
+
+            // Tombol Login (Filled Cyan)
             Button(
                 onClick = onNavigateToLogin,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(dimensionResource(id = R.dimen.button_height))
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = ThemeCyan,
+                    contentColor = Color.Black
+                ),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text(text = stringResource(id = R.string.title_login))
+                Text(text = stringResource(R.string.btn_login), fontWeight = FontWeight.Bold)
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Tombol Register (Outlined)
             OutlinedButton(
                 onClick = onNavigateToRegister,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(dimensionResource(id = R.dimen.button_height))
+                    .height(50.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = ThemeCyan
+                ),
+                border = androidx.compose.foundation.BorderStroke(1.dp, ThemeCyan),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text(text = stringResource(id = R.string.title_register))
+                Text(text = stringResource(R.string.btn_register), fontWeight = FontWeight.Bold)
             }
-
-            // Memberikan sedikit ruang di paling bawah
-            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
         }
+
+        // Footer Version
+        Text(
+            text = "v1.0.0 Alpha",
+            color = Color.DarkGray,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp),
+            fontSize = 10.sp
+        )
     }
 }

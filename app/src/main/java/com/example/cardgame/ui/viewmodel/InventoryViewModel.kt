@@ -12,6 +12,7 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
 
     fun getMyCards(userId: String): Flow<List<CardEntity>> =
         repository.getMyCards(userId)
+
     // Pastikan di DAO query-nya: SELECT * FROM cards WHERE ownerId = :userId
     suspend fun getCardById(id: Int): CardEntity? {
         return repository.getCardById(id)
@@ -20,7 +21,8 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
 
     fun setPriceAndSell(card: CardEntity, price: Double) {
         viewModelScope.launch {
-            val updatedCard = card.copy(price = price, isSold = false) // isSold false karena baru dipajang
+            val updatedCard =
+                card.copy(price = price, isSold = false) // isSold false karena baru dipajang
             repository.updateCard(updatedCard)
         }
     }
@@ -63,6 +65,7 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
     fun deleteCard(card: CardEntity) {
         viewModelScope.launch { repository.deleteCard(card) }
     }
+
     // Fungsi untuk mengambil kartu publik milik user untuk dipajang di Dashboard
     fun getMyPublicCards(userId: String): Flow<List<CardEntity>> =
         repository.getMyCards(userId).map { list ->
@@ -70,10 +73,4 @@ class InventoryViewModel(private val repository: CardRepository) : ViewModel() {
         }
 
 
-    // Menjual kartu (mengubah status jadi public)
-    fun sellCard(card: CardEntity) {
-        viewModelScope.launch {
-            repository.sellCard(card)
-        }
-    }
 }

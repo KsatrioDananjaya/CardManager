@@ -1,192 +1,232 @@
 package com.example.cardgame.ui.view
 
-import androidx.compose.foundation.Image
-import androidx.compose.material.icons.filled.AddCircle
-
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.cardgame.data.model.CardEntity
-import com.example.cardgame.ui.viewmodel.InventoryViewModel
 import com.example.cardgame.R
+import com.example.cardgame.ui.GlassBottomNavigation
+import com.example.cardgame.ui.glassEffect
+import com.example.cardgame.ui.viewmodel.InventoryViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
-    username: String = "Duelist", // Default name jika belum ada data real
-    viewModel: InventoryViewModel, // Tambahkan ViewModel di sini
+    viewModel: InventoryViewModel,
+    username: String,
     userId: String,
     onNavigateToInventory: () -> Unit,
     onNavigateToMarketplace: () -> Unit,
-    onNavigateToSettings: () -> Unit,
+    onNavigateToSettings: () -> Unit
 ) {
+    // Collect Data
+    val myCards by viewModel.getMyCards(userId).collectAsState(initial = emptyList())
 
-    val publicCards by viewModel.getMyPublicCards(userId).collectAsState(initial = emptyList())
+    // Theme Colors
+    val DarkBackground = Color(0xFF121212)
+    val ThemeCyan = Color(0xFF00E5FF)
+
+    // Disable Back Button di Dashboard
+    BackHandler(enabled = true) { }
 
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Dashboard", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                },
-                actions = {
-                    // Tombol Settings (Kanan Atas)
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            )
-        },
-        bottomBar = {
-            // --- BAGIAN BAWAH: Custom Navigation Bar ---
-            NavigationBar {
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Dashboard") },
-                    label = { Text("Dashboard") },
-                    selected = true, // Sedang aktif
-                    onClick = { /* Sudah di sini */ }
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Market") },
-                    label = { Text("Market") },
-                    selected = false,
-                    onClick = onNavigateToMarketplace
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.AddCircle, contentDescription = "Inventory") },
-                    label = { Text("Inventory") },
-                    selected = false,
-                    onClick = onNavigateToInventory
-                )
-            }
-        }
+        containerColor = DarkBackground,
     ) { innerPadding ->
-        // --- BAGIAN UTAMA (BODY) ---
-        Column(
+
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // 1. Profile Picture (Lingkaran)
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = "Profile Picture",
+            // --- 1. KONTEN UTAMA (Scrollable) ---
+            Column(
                 modifier = Modifier
-                    .size(120.dp)
-                    .clip(CircleShape)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                tint = MaterialTheme.colorScheme.primary
-            )
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 120.dp), // Padding bawah agar tidak tertutup Nav Bar
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Spacer untuk menghindari Top Glass Bar
+                Spacer(modifier = Modifier.height(80.dp))
 
-            Spacer(modifier = Modifier.height(16.dp))
+                // --- PROFILE SECTION ---
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = null,
+                    tint = ThemeCyan,
+                    modifier = Modifier.size(120.dp)
+                )
 
-            // 2. Nama User
-            Text(
-                text = "$username",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "Level 1 Noobie",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray
-            )
+                // Username
+                Text(
+                    text = "$username",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
 
-            Spacer(modifier = Modifier.height(32.dp))
+                // Level (Ganti ID jadi Level)
+                Text(
+                    text = "${stringResource(R.string.label_level)}: 1, Noobie", // Gunakan String XML
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray,
+                    fontWeight = FontWeight.Medium
+                )
 
-            // 3. Area Koleksi Publik (Bordered Box)
-            Text(
-                text = "My Collection (${publicCards.size})",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+                Spacer(modifier = Modifier.height(40.dp))
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (publicCards.isEmpty()) {
-                // Tampilan jika belum ada kartu publik
-                OutlinedCard(
-                    modifier = Modifier.fillMaxWidth().height(150.dp),
-                    shape = RoundedCornerShape(12.dp)
+                // --- COLLECTION SECTION ---
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
                 ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Belum ada kartu publik", color = Color.Gray)
-                    }
-                }
-            } else {
-                // TAMPILAN KARTU DARI KIRI KE KANAN
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp)
-                ) {
-                    items(publicCards) { card ->
-                        DashboardCardItem(card)
+                    // Header: My Collection (Count)
+                    Text(
+                        text = "My Collection (${myCards.size})", // Custom text format
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Cyan Divider / Border Bawah
+                    HorizontalDivider(
+                        thickness = 2.dp,
+                        color = ThemeCyan.copy(alpha = 0.5f)
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // --- AESTHETIC CARD CONTAINER BOX ---
+                    // Kotak pembungkus list kartu
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = Color(0xFF1E1E1E).copy(alpha = 0.5f), // Semi transparan gelap
+                                shape = RoundedCornerShape(24.dp)
+                            )
+                            .border(
+                                width = 1.dp,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = 0.1f),
+                                        Color.Transparent
+                                    )
+                                ),
+                                shape = RoundedCornerShape(24.dp)
+                            )
+                            .padding(vertical = 24.dp) // Padding dalam kotak
+                    ) {
+                        if (myCards.isEmpty()) {
+                            // Tampilan Kosong
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(100.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("Belum ada kartu", color = Color.Gray)
+                            }
+                        } else {
+                            // Horizontal Scroll dalam Kotak
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 24.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                items(myCards) { card ->
+                                    Box(modifier = Modifier.width(150.dp)) {
+                                        // Reuse AestheticCardItem tapi dikecilin dikit via scale atau context
+                                        AestheticCardItem(
+                                            card = card,
+                                            onEditClick = { onNavigateToInventory() },
+                                            onDeleteClick = { },
+                                            onSellClick = { }
+                                        )
+                                        // Overlay transparan agar klik lari ke inventory
+                                        Box(
+                                            modifier = Modifier
+                                                .matchParentSize()
+                                                .background(Color.Transparent)
+                                                .clickable(
+                                                    indication = null, // Hilangkan efek riak air
+                                                    interactionSource = remember { MutableInteractionSource() }
+                                                ) {
+                                                    onNavigateToInventory()
+                                                }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
-        }
-    }
-}
-@Composable
-fun DashboardCardItem(card: CardEntity) {
-    val cardImages = listOf(
-        R.drawable.img_card_1, R.drawable.img_card_2,
-        R.drawable.img_card_3, R.drawable.img_card_4, R.drawable.img_card_5
-    )
 
-    Card(
-        modifier = Modifier.width(110.dp), // Ukuran lebih kecil untuk Dashboard
-        shape = RoundedCornerShape(8.dp),
-        elevation = CardDefaults.cardElevation(2.dp)
-    ) {
-        Column {
-            Image(
-                painter = painterResource(id = cardImages[card.imageIndex % cardImages.size]),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(140.dp),
-                contentScale = ContentScale.Crop
-            )
-            Text(
-                text = card.name,
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(4.dp),
-                maxLines = 1,
-                fontWeight = FontWeight.Bold
-            )
+            // --- 2. GLASS TOP BAR (Dashboard Title) ---
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 24.dp, start = 16.dp, end = 16.dp)
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .glassEffect() // Bar Kaca
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween // Judul Tengah, Setting Kanan
+                ) {
+                    // Spacer kosong di kiri agar judul benar-benar di tengah (menyeimbangkan icon setting di kanan)
+                    Spacer(modifier = Modifier.size(48.dp))
+
+                    // Judul Dashboard
+                    Text(
+                        text = stringResource(R.string.title_dashboard), // "Dashboard"
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    // Tombol Settings
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, "Settings", tint = Color.White)
+                    }
+                }
+            }
+
+            // --- 3. GLASS BOTTOM BAR ---
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                GlassBottomNavigation(
+                    currentRoute = "dashboard",
+                    onNavigate = { route ->
+                        when(route) {
+                            "inventory" -> onNavigateToInventory()
+                            "marketplace" -> onNavigateToMarketplace()
+                        }
+                    }
+                )
+            }
         }
     }
 }
