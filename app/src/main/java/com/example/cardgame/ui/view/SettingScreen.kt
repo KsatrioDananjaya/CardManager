@@ -1,9 +1,9 @@
 package com.example.cardgame.ui.view
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,81 +13,86 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.cardgame.ui.glassEffect
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onLogout: () -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onLogout: () -> Unit
 ) {
+    // Theme Colors
+    val DarkBackground = Color(0xFF121212)
+
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Pengaturan") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
+        containerColor = DarkBackground,
     ) { innerPadding ->
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // --- KONTEN UTAMA (Placeholder) ---
-            Column(modifier = Modifier.padding(16.dp)) {
-                // Info Aplikasi Sederhana
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Info, contentDescription = null)
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text("Card Game App", fontWeight = FontWeight.Bold)
-                            Text("Versi 1.0.0 (Beta)", fontSize = 12.sp)
-                        }
-                    }
-                }
-            }
-
-            // --- BAGIAN BAWAH (Logout & Copyright) ---
+            // --- KONTEN UTAMA ---
             Column(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter) // Tempel di bawah
-                    .fillMaxWidth()
-                    .padding(16.dp)
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 40.dp), // Padding bawah agar tidak mentok layar
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // 1. Tombol Logout (Kiri Bawah, Merah)
-                TextButton(
+                // Spacer ini berfungsi mendorong konten (Logout) ke paling bawah
+                Spacer(modifier = Modifier.weight(1f))
+
+                // --- TOMBOL LOGOUT ---
+                Button(
                     onClick = onLogout,
-                    modifier = Modifier.align(Alignment.Start) // Rata Kiri
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFB71C1C), // Merah Gelap
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(8.dp), // Kotak dengan sudut tumpul (Old Style)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
                 ) {
-                    Text(
-                        text = "Logout",
-                        color = Color.Red,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
+                    Text("Log Out", fontWeight = FontWeight.Bold)
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                // 2. Copyright (Paling Bawah, Tengah, Kecil)
+                // --- COPYRIGHT TEXT ---
                 Text(
                     text = "© 2026 www.cardgame-129.com - All Rights Reserved",
-                    fontSize = 10.sp,
                     color = Color.Gray,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth() // Agar bisa rata tengah
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center
                 )
+            }
+
+            // --- GLASS TOP BAR (Header Tetap Ada) ---
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 24.dp, start = 16.dp, end = 16.dp)
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .glassEffect()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBack, "Back", tint = Color.White)
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "Settings",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
